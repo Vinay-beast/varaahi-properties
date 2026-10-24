@@ -1,0 +1,5 @@
+---
+import { money, type Property } from '../lib/data';
+const {p}=Astro.props as {p:Property};
+---
+<article class="card"><a href={`/properties/${p.slug}`} aria-label={`View ${p.title}`}><div class="card-image">{p.cover_id?<img src={`/media/${p.cover_id}?size=640`} srcset={`/media/${p.cover_id}?size=640 640w, /media/${p.cover_id} 1600w`} sizes="(max-width:767px) 100vw, 33vw" width="640" height="420" alt={p.cover_alt||p.title} loading="lazy"/>:<div class="h-full flex items-center justify-center text-sm text-forest">Property photographs to follow</div>}</div><div class="card-body"><span class="tag">{p.listing_type}</span><h3>{p.title}</h3><span class="location">{p.location}{p.district?`, ${p.district}`:''}</span><div class="card-meta"><span>{p.area_value.toLocaleString('en-IN')} {p.area_unit}</span><span class="capitalize">{p.status}</span></div><div class="card-meta"><strong>{money(p.price,p.price_unit)}</strong><span aria-hidden="true">↗</span></div><span class="sr-only">View details</span></div></a></article>

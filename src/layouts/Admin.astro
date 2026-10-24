@@ -1,0 +1,4 @@
+---
+import Base from './Base.astro';const {title='Dashboard'}=Astro.props;
+---
+<Base title={title} privatePage><div class="wrap pb-20"><div class="page-head"><p class="eyebrow">Owner workspace</p><h1>{title}</h1></div><nav class="admin-nav" aria-label="Owner navigation"><a class="button light" href="/admin">Overview & listings</a><a class="button light" href="/admin/properties/new">Add property</a><a class="button light" href="/admin/enquiries">Enquiries</a><a class="button light" href="/admin/settings">Business settings</a><button class="button light" data-action="logout">Sign out</button></nav><slot/></div><script src="../scripts/admin.ts"></script></Base>
