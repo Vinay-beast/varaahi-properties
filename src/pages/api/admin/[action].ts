@@ -38,7 +38,7 @@ export const POST:APIRoute=async(ctx)=>{
    const p=parsed.data,id=body.id?String(body.id):crypto.randomUUID();
    const columns=Object.keys(p);const values=Object.values(p);
    await db().batch([db().prepare(`INSERT INTO properties(id,${columns.join(',')}) VALUES (?,${columns.map(()=>'?').join(',')}) ON CONFLICT(id) DO UPDATE SET ${columns.map(c=>`${c}=excluded.${c}`).join(',')},updated_at=CURRENT_TIMESTAMP`).bind(id,...values),db().prepare(revisionSQL)]);
-   return Response.json({redirect:`/admin/properties/${id}`,id});
+   return Response.json({redirect:`/admin/properties/${id}${body.id?'':'#media'}`,id});
   }
   if(action==='delete-property'){
    const files=(await db().prepare('SELECT file_key,thumb_key FROM property_media WHERE property_id=?').bind(body.id).all<{file_key:string;thumb_key:string|null}>()).results;
