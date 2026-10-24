@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { propertyCategories } from '../../../lib/categories';
 import { db, revisionSQL } from '../../../lib/data';
 import { COOKIE, equal, hash, passwordHash, randomToken, rateLimit } from '../../../lib/auth';
 import { propertySchema, plotSchema, safeUrl, mapsUrl, ownerIdentifierSchema } from '../../../lib/validation';
@@ -50,6 +51,8 @@ export const POST:APIRoute=async(ctx)=>{
   if(action==='settings'){
    const allowed=['business_name','phone','whatsapp','email','address','hours','heading','about','categories','social_url','office_maps_url','hero_media_id'];
    const values=Object.fromEntries(allowed.map(k=>[k,String(body[k]||'').trim()]));
+   values.categories=propertyCategories(values.categories).join('\n');
+   if(!values.categories)return fail('Add at least one property category');
    if(Object.values(values).some(v=>v.length>4000)||!values.business_name)return fail('Check the business details');
    if(!/^\+?[\d ()-]{8,20}$/.test(values.phone)||!/^\d{10,15}$/.test(values.whatsapp)||!/^\S+@\S+\.\S+$/.test(values.email))return fail('Check phone, WhatsApp and email');
    if(!safeUrl.safeParse(values.social_url).success||!mapsUrl.safeParse(values.office_maps_url).success)return fail('Use valid HTTPS links');

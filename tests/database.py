@@ -4,7 +4,12 @@ import pathlib, sqlite3, unittest
 class DatabaseTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(':memory:')
-        self.db.executescript(pathlib.Path('migrations/0001_initial.sql').read_text())
+        for migration in sorted(pathlib.Path('migrations').glob('*.sql')):
+            self.db.executescript(migration.read_text(encoding='utf-8'))
+
+    def test_category_migration(self):
+        value=self.db.execute("SELECT value FROM site_settings WHERE key='categories'").fetchone()[0]
+        self.assertEqual(value.splitlines(), ['Residential plots','Commercial land','Layout projects','Independent sites','Resale plots'])
 
     def test_constraints_cascade_and_enquiry_retention(self):
         self.db.execute("INSERT INTO properties(id,title,slug,listing_type,location,area_value,area_unit) VALUES ('test','Test','test','Residential plots','Test locality',1200,'sq ft')")
