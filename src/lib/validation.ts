@@ -1,4 +1,5 @@
 import { z } from 'zod';
+export const ownerIdentifierSchema=z.union([z.string().regex(/^[a-z0-9_.-]{3,60}$/),z.email().max(254)]);
 const text=(max=200)=>z.string().trim().max(max).default('');
 export const safeUrl=z.string().trim().max(1000).refine(v=>{if(!v)return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}},'Use an HTTPS URL');
 export const mapsUrl=safeUrl.refine(v=>{if(!v)return true;try{return /^(www\.)?(google\.(com|co\.in|in)|maps\.google\.(com|co\.in|in)|maps\.app\.goo\.gl|goo\.gl)$/.test(new URL(v).hostname);}catch{return false;}},'Use a Google Maps link');

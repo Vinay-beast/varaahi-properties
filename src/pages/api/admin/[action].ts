@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { db, revisionSQL } from '../../../lib/data';
 import { COOKIE, equal, hash, passwordHash, randomToken, rateLimit } from '../../../lib/auth';
-import { propertySchema, plotSchema, safeUrl, mapsUrl } from '../../../lib/validation';
+import { propertySchema, plotSchema, safeUrl, mapsUrl, ownerIdentifierSchema } from '../../../lib/validation';
 const fail=(error:string,status=400)=>Response.json({error},{status});
 export const POST:APIRoute=async(ctx)=>{
  try {
@@ -13,7 +13,7 @@ export const POST:APIRoute=async(ctx)=>{
   if(action==='login'||action==='setup'){
    if(!await rateLimit(`auth:${ip}`,8,900))return fail('Too many attempts. Try again in 15 minutes.',429);
    const username=String(body.username||'').trim().toLowerCase(), password=String(body.password||'');
-   if(!/^[a-z0-9_.-]{3,60}$/.test(username)||password.length<14||password.length>128)return fail('Use a valid username and a password of 14–128 characters');
+   if(!ownerIdentifierSchema.safeParse(username).success||password.length<14||password.length>128)return fail('Use a valid email or username and a password of 14–128 characters');
    if(action==='setup'){
     if(!env.SETUP_TOKEN||!equal(String(body.token||''),env.SETUP_TOKEN))return fail('Setup is not available',403);
     const exists=await db().prepare('SELECT id FROM admin_users LIMIT 1').first();if(exists)return fail('Owner already configured',409);
