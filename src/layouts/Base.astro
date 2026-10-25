@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/premium.css';
+import '../styles/controls.css';
 import {programmes} from '../lib/content';
 import { env } from 'cloudflare:workers';
 import { settings, whatsapp } from '../lib/data';
@@ -16,6 +17,7 @@ const businessSchema={'@context':'https://schema.org','@type':'RealEstateAgent',
 <div class="topline">LAND & PLOTS · SPACE FOR YOUR NEXT CHAPTER</div>
 <header class="header wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">V</span><span><strong>{s.business_name}</strong><small>Land. Possibility. Tomorrow.</small></span></a><nav class="nav" aria-label="Main navigation">{links.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':undefined}>{label}</a>)}{enabledProgrammes.length>0&&<details class="programme-nav"><summary>Programmes</summary><div>{enabledProgrammes.map(p=><a href={`/programmes/${p.slug}`}>{p.title}</a>)}{!enabledProgrammes.length&&<a href="/contact">Discuss your requirements</a>}</div></details>}<a class="button" href={`tel:${s.phone}`}>Let’s talk <span aria-hidden="true">↗</span></a></nav><details class="mobile-menu"><summary aria-label="Menu">Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation">{links.map(([href,label])=><a href={href}>{label}</a>)}{enabledProgrammes.map(p=><a href={`/programmes/${p.slug}`}>{p.title}</a>)}<a href={`tel:${s.phone}`}>Call {s.phone}</a></nav></details></header>
 <main id="main"><slot/></main>
+<script src="../scripts/selects.ts"></script>
 {!privatePage&&<script type="application/ld+json" is:inline set:html={JSON.stringify(businessSchema).replace(/</g,'\\u003c')}/>}
 <footer class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">V</span><span><strong>{s.business_name}</strong><small>Land & plot opportunities</small></span></a><p class="mt-5 max-w-sm">{s.footer_text}</p></div><div class="footer-links"><span class="eyebrow mb-0">Explore</span>{links.slice(1).map(([href,label])=><a href={href}>{label}</a>)}{enabledProgrammes.map(p=><a href={`/programmes/${p.slug}`}>{p.title}</a>)}<a href="/site-visit">Request a site visit</a><a href="/privacy">Privacy policy</a></div><div class="footer-links"><span class="eyebrow mb-0">Get in touch</span><a href={`tel:${s.phone}`}>{s.phone}</a><a href={`mailto:${s.email}`}>{s.email}</a><p>{s.address}</p>{s.social_url&&<a href={s.social_url} rel="noopener noreferrer">Follow us ↗</a>}</div></div><div class="footer-bottom"><span>© {new Date().getFullYear()} {s.business_name}. All rights reserved.</span><span>Property information is subject to verification and availability.</span><a href="/admin">Owner sign in</a></div></div></footer>
 {!privatePage&&<a class="button floating" href={whatsapp(s.whatsapp,'Hello, I would like to enquire about land and plots.')} target="_blank" rel="noopener noreferrer">WhatsApp us ↗</a>}
