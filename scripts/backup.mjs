@@ -2,7 +2,9 @@ import {spawnSync} from 'node:child_process';import {mkdir,writeFile,readFile} f
 const dir=join('backups',new Date().toISOString().replace(/[:.]/g,'-'));await mkdir(dir,{recursive:true});
 function command(args){const r=spawnSync(process.execPath,['node_modules/wrangler/bin/wrangler.js',...args],{encoding:'utf8',env:{...process.env,WRANGLER_SEND_METRICS:'false'}});if(r.status!==0)throw new Error('Backup command failed: '+args.slice(0,3).join(' '));return r.stdout;}
 const database=join(dir,'database.sql');command(['d1','export','DB','--remote','--output',database]);
-const rows=JSON.parse(command(['d1','execute','DB','--remote','--command','SELECT file_key,thumb_key,mime_type FROM property_media WHERE ready=1','--json']))[0].results;
+const tables=JSON.parse(command(['d1','execute','DB','--remote','--command',"SELECT name FROM sqlite_master WHERE type='table' AND name='content_media'",'--json']))[0].results;
+const mediaQuery='SELECT file_key,thumb_key,mime_type FROM property_media WHERE ready=1'+(tables.length?' UNION ALL SELECT file_key,thumb_key,mime_type FROM content_media WHERE ready=1':'');
+const rows=JSON.parse(command(['d1','execute','DB','--remote','--command',mediaQuery,'--json']))[0].results;
 const manifest=[];
 for(const row of rows){for(const key of [row.file_key,row.thumb_key].filter(Boolean)){
  if(!/^[a-z0-9/-]+\.(webp|pdf)$/.test(key))throw new Error('Unsafe media key');const file=join(dir,key.replaceAll('/','_'));command(['r2','object','get',`varaahi-properties-media/${key}`,'--remote','--file',file]);const bytes=await readFile(file);manifest.push({key,file,mime:row.mime_type,sha256:createHash('sha256').update(bytes).digest('hex')});

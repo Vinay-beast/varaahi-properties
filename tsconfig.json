@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules", ".tools"],
+  "exclude": ["dist", "node_modules", ".tools", "playwright-report", "test-results", "docs/upgrade-audits", "docs/audits"],
   "compilerOptions": { "types": ["@cloudflare/workers-types"] }
 }

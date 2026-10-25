@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { manageContent } from '../../../lib/admin-content';
 import { propertyCategories } from '../../../lib/categories';
 import { db, revisionSQL } from '../../../lib/data';
 import { COOKIE, equal, hash, passwordHash, randomToken, rateLimit } from '../../../lib/auth';
@@ -7,8 +8,8 @@ import { propertySchema, plotSchema, safeUrl, mapsUrl, ownerIdentifierSchema } f
 const fail=(error:string,status=400)=>Response.json({error},{status});
 export const POST:APIRoute=async(ctx)=>{
  try {
-  if(Number(ctx.request.headers.get('content-length'))>50000)return fail('Request too large',413);
-  const raw=await ctx.request.text();if(raw.length>50000)return fail('Request too large',413);
+  if(Number(ctx.request.headers.get('content-length'))>100000)return fail('Request too large',413);
+  const raw=await ctx.request.text();if(raw.length>100000)return fail('Request too large',413);
   const body=JSON.parse(raw);const action=ctx.params.action;
   const ip=ctx.request.headers.get('cf-connecting-ip')||'local';
   if(action==='login'||action==='setup'){
@@ -29,6 +30,7 @@ export const POST:APIRoute=async(ctx)=>{
    return Response.json({redirect:'/admin'});
   }
   if(!ctx.locals.admin)return fail('Please sign in',401);
+  const managed=await manageContent(action||'',body);if(managed)return managed;
   if(action==='logout'||action==='revoke'){
    await db().prepare(action==='revoke'?'DELETE FROM admin_sessions WHERE user_id=?':'DELETE FROM admin_sessions WHERE token_hash=?').bind(action==='revoke'?ctx.locals.admin.id:ctx.locals.admin.tokenHash).run();
    ctx.cookies.delete(COOKIE,{path:'/'});return Response.json({redirect:'/admin/login'});
@@ -62,7 +64,7 @@ export const POST:APIRoute=async(ctx)=>{
   }
   if(action==='enquiry'){
    if(!['new','contacted','closed'].includes(body.status))return fail('Invalid status');
-   await db().prepare('UPDATE enquiries SET status=? WHERE id=?').bind(body.status,body.id).run();return Response.json({message:'Enquiry updated'});
+   await db().prepare('UPDATE enquiries SET status=?,lead_status=? WHERE id=?').bind(body.status,body.status,body.id).run();return Response.json({message:'Enquiry updated'});
   }
   if(action==='delete-enquiry'){await db().prepare('DELETE FROM enquiries WHERE id=?').bind(body.id).run();return Response.json({reload:true});}
   if(action==='save-plot'){
@@ -71,9 +73,11 @@ export const POST:APIRoute=async(ctx)=>{
   }
   if(action==='delete-plot'){await db().batch([db().prepare('DELETE FROM layout_plots WHERE id=?').bind(body.id),db().prepare(revisionSQL)]);return Response.json({reload:true});}
   if(action==='cleanup'){
-   const stale=(await db().prepare("SELECT id,file_key,thumb_key FROM property_media WHERE ready=0 AND created_at<datetime('now','-1 day')").all<{id:string;file_key:string;thumb_key:string|null}>()).results;
-   if(stale.length&&!env.MEDIA)return fail('Connect media storage first',503);
-   for(const m of stale){await env.MEDIA!.delete([m.file_key,...(m.thumb_key?[m.thumb_key]:[])]);await db().prepare('DELETE FROM property_media WHERE id=?').bind(m.id).run();}
+   for(const table of ['property_media','content_media']){
+    const stale=(await db().prepare(`SELECT id,file_key,thumb_key FROM ${table} WHERE ready=0 AND created_at<datetime('now','-1 day')`).all<{id:string;file_key:string;thumb_key:string|null}>()).results;
+    if(stale.length&&!env.MEDIA)return fail('Connect media storage first',503);
+    for(const m of stale){await env.MEDIA!.delete([m.file_key,...(m.thumb_key?[m.thumb_key]:[])]);await db().prepare(`DELETE FROM ${table} WHERE id=?`).bind(m.id).run();}
+   }
    const now=Math.floor(Date.now()/1000);await db().batch([db().prepare('DELETE FROM admin_sessions WHERE expires_at<?').bind(now),db().prepare('DELETE FROM rate_limits WHERE expires_at<?').bind(now)]);
    return Response.json({message:'Interrupted uploads and expired sessions cleaned up'});
   }

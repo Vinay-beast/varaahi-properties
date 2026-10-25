@@ -6,7 +6,7 @@ async function send(action:string,body:unknown,status?:HTMLElement){
 document.querySelectorAll<HTMLButtonElement>('button[data-action]').forEach(button=>button.addEventListener('click',async()=>{
  if(button.dataset.confirm&&!confirm(button.dataset.confirm))return;
  const status=document.querySelector<HTMLElement>('#action-status');button.disabled=true;
- try{await send(button.dataset.action!,{id:button.dataset.id},status||undefined);}catch(e){if(status){status.textContent=(e as Error).message;status.className='form-status error';}else alert((e as Error).message);}finally{button.disabled=false;}
+ try{await send(button.dataset.action!,{id:button.dataset.id,archived:Number(button.dataset.archived??1)},status||undefined);}catch(e){if(status){status.textContent=(e as Error).message;status.className='form-status error';}else alert((e as Error).message);}finally{button.disabled=false;}
 }));
 document.querySelectorAll<HTMLFormElement>('form[data-admin]').forEach(form=>form.addEventListener('submit',async event=>{
  event.preventDefault();const button=form.querySelector<HTMLButtonElement>('button[type=submit]')!,status=form.querySelector<HTMLElement>('.form-status')!;button.disabled=true;status.textContent='Saving…';
@@ -20,6 +20,14 @@ document.querySelectorAll<HTMLFormElement>('form[data-admin]').forEach(form=>for
    body={id:entries.id,property};
   }
   if(action==='save-plot'){const plot={...entries,area_value:Number(entries.area_value),price:entries.price===''?null:Number(entries.price)};body={id:entries.id,property_id:entries.property_id,plot};}
+  for(const key of ['published','featured','enabled','consent_confirmed','investor_featured'])if(form.querySelector(`[name="${key}"]`))body[key]=entries[key]==='on'?1:0;
+  for(const key of ['rating','display_order'])if(key in entries)body[key]=entries[key]===''?null:Number(entries[key]);
+  if(action==='save-testimonial')body.property_id=entries.property_id||null;
+  const arrays:Record<string,unknown[]>={};
+  form.querySelectorAll<HTMLElement>('[data-array]').forEach(editor=>{arrays[editor.dataset.array!]=Array.from(editor.querySelectorAll<HTMLElement>('[data-rows]>.row-editor')).map(row=>Object.fromEntries(Array.from(row.querySelectorAll<HTMLInputElement>('[data-key]')).map(field=>[field.dataset.key!,field.type==='number'?(field.value===''?null:Number(field.value)):field.value])));});
+  Object.assign(body,arrays);
+  if(action==='save-details'){const details={...entries,...arrays,layout_area:entries.layout_area===''?null:Number(entries.layout_area)};body={id:entries.id,approval_type:entries.approval_type,investor_featured:body.investor_featured,details};}
+  if(action==='site-content')body.home_sections=new FormData(form).getAll('sections').join(',');
   await send(action,body,status);
  }catch(e){status.textContent=(e as Error).message;status.className='form-status error';}finally{button.disabled=false;}
 }));
@@ -49,3 +57,8 @@ document.querySelectorAll<HTMLFormElement>('form[data-media]').forEach(form=>for
   location.reload();
  }catch(e){status.textContent=(e as Error).message;status.className='form-status error';}finally{button.disabled=false;}
 }));
+
+document.querySelectorAll<HTMLElement>('[data-array]').forEach(editor=>{
+ editor.querySelector('[data-add-row]')?.addEventListener('click',()=>{const rows=editor.querySelector('[data-rows]')!;if(rows.children.length>=30)return;rows.appendChild(editor.querySelector('template')!.content.cloneNode(true));});
+ editor.addEventListener('click',event=>{const button=(event.target as HTMLElement).closest('[data-remove-row]');if(button)button.closest('.row-editor')?.remove();});
+});

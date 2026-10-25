@@ -2,6 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { env } from 'cloudflare:workers';
 import { session, sameOrigin, randomToken } from './lib/auth';
 import { db } from './lib/data';
+declare const __SITE_BUILD_ID__:string;
 export const onRequest=defineMiddleware(async(context,next)=>{
  const path=context.url.pathname;
  context.locals.nonce=randomToken();
@@ -18,7 +19,7 @@ export const onRequest=defineMiddleware(async(context,next)=>{
  let cache:Cache|undefined,key:Request|undefined;
  if(cacheable){
   const revision=await db().prepare("SELECT value FROM site_settings WHERE key='revision'").first<{value:string}>();
-  cache=await caches.open('public-pages-v2');const url=new URL(context.url);url.searchParams.set('__revision',revision?.value||'0');key=new Request(url);
+  cache=await caches.open(`public-pages-${__SITE_BUILD_ID__}`);const url=new URL(context.url);url.searchParams.set('__revision',revision?.value||'0');key=new Request(url);
   const hit=await cache.match(key);if(hit)return hit;
  }
  let response:Response;
@@ -29,7 +30,7 @@ export const onRequest=defineMiddleware(async(context,next)=>{
  response.headers.set('X-Frame-Options','DENY');
  response.headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
  response.headers.set('Strict-Transport-Security','max-age=31536000');
- if(!response.headers.has('Content-Security-Policy'))response.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+ if(!response.headers.has('Content-Security-Policy'))response.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
  if(privatePath||path.startsWith('/api/')) { response.headers.set('Cache-Control','no-store, no-transform');response.headers.set('X-Robots-Tag','noindex, nofollow'); }
  if(env.LAUNCH_READY!=='true')response.headers.set('X-Robots-Tag','noindex, nofollow');
  if(cache&&key&&response.status===200){response.headers.set('Cache-Control','public, max-age=0, s-maxage=300, no-transform');await cache.put(key,response.clone());}

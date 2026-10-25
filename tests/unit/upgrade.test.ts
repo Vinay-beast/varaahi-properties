@@ -1,0 +1,9 @@
+import {describe,it,expect} from 'vitest';
+import {videoEmbed,validVisitDate,csvCell,testimonialSchema,detailsSchema,emptyDetails} from '../../src/lib/upgrade';
+describe('premium content boundaries',()=>{
+ it('accepts known video providers and rejects spoofed hosts and scripts',()=>{expect(videoEmbed('https://youtu.be/abcdefghijk')).toBe('https://www.youtube-nocookie.com/embed/abcdefghijk');expect(videoEmbed('https://vimeo.com/123456')).toBe('https://player.vimeo.com/video/123456');for(const url of ['javascript:alert(1)','https://youtube.com.evil.test/watch?v=abcdefghijk','http://youtu.be/abcdefghijk','https://evil.test/123'])expect(videoEmbed(url)).toBeNull();});
+ it('validates calendar dates and bounded booking windows',()=>{expect(validVisitDate('2026-11-01','2026-10-25')).toBe(true);for(const d of ['2026-02-30','2026-10-24','2028-01-01','tomorrow'])expect(validVisitDate(d,'2026-10-25')).toBe(false);});
+ it('neutralizes spreadsheet formulas and escapes quoted text',()=>{expect(csvCell(' =HYPERLINK("x")')).toBe('"\' =HYPERLINK(""x"")"');expect(csvCell('+919490068400')).toBe('"\'+919490068400"');expect(csvCell('Plain, text')).toBe('"Plain, text"');});
+ it('requires testimonial permission before publication',()=>{const t={name:'Test Customer',location:'',quote:'A genuine customer comment.',rating:5,property_id:null,consent_confirmed:0,published:1,display_order:0};expect(testimonialSchema.safeParse(t).success).toBe(false);expect(testimonialSchema.safeParse({...t,consent_confirmed:1}).success).toBe(true);});
+ it('rejects unsafe landmark links and accepts empty optional details',()=>{expect(detailsSchema.safeParse(emptyDetails).success).toBe(true);expect(detailsSchema.safeParse({...emptyDetails,landmarks:[{name:'Test',category:'',distance:1,unit:'km',travel:'',maps_url:'https://evil.test'}]}).success).toBe(false);});
+});

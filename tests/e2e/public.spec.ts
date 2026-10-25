@@ -1,10 +1,12 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test('public pages, SEO and contact links',async({page})=>{
+ const failedAssets:string[]=[];page.on('response',r=>{if(/\.(css|js|woff2)(\?|$)/.test(r.url())&&r.status()>=400)failedAssets.push(r.url());});
  for(const path of ['/','/properties','/about','/contact','/privacy']){
   const response=await page.goto(path);expect(response?.status()).toBe(200);await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('varaahiproperties.com'));await expect(page.locator('meta[name=description]')).toHaveAttribute('content',/.+/);
  }
  await page.goto('/contact');await expect(page.locator('a[href="tel:+919490068400"]').first()).toBeVisible();await expect(page.locator('a[href^="https://wa.me/919490068400"]').first()).toBeVisible();
+ await page.evaluate(()=>document.fonts.ready);expect(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Manrope');expect(failedAssets).toEqual([]);
 });
 test('responsive layouts have no horizontal overflow',async({page})=>{
  for(const width of [320,360,375,390,428,768,1024,1366,1440,1920]){

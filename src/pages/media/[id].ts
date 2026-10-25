@@ -3,7 +3,8 @@ import { env } from 'cloudflare:workers';
 import { db } from '../../lib/data';
 export const GET:APIRoute=async({params,url,locals,request})=>{
  if(!env.MEDIA)return new Response('Media unavailable',{status:404});
- const row=await db().prepare('SELECT m.file_key,m.thumb_key,m.mime_type,p.published FROM property_media m JOIN properties p ON p.id=m.property_id WHERE m.id=? AND m.ready=1').bind(params.id).first<{file_key:string;thumb_key:string|null;mime_type:string;published:number}>();
+ let row=await db().prepare('SELECT m.file_key,m.thumb_key,m.mime_type,(p.published=1 AND p.archived=0) published FROM property_media m JOIN properties p ON p.id=m.property_id WHERE m.id=? AND m.ready=1').bind(params.id).first<{file_key:string;thumb_key:string|null;mime_type:string;published:number}>();
+ if(!row)row=await db().prepare(`SELECT m.file_key,m.thumb_key,m.mime_type,CASE WHEN m.owner_type='blog' THEN COALESCE(b.published,0) ELSE COALESCE(t.published*t.consent_confirmed,0) END published FROM content_media m LEFT JOIN blog_posts b ON m.owner_type='blog' AND b.id=m.owner_id LEFT JOIN testimonials t ON m.owner_type='testimonial' AND t.id=m.owner_id WHERE m.id=? AND m.ready=1`).bind(params.id).first<{file_key:string;thumb_key:string|null;mime_type:string;published:number}>();
  if(!row||(!row.published&&!locals.admin))return new Response('Not found',{status:404});
  const key=url.searchParams.get('size')==='640'&&row.thumb_key?row.thumb_key:row.file_key;
  const cache=await caches.open('media-objects');

@@ -6,6 +6,6 @@ export default defineConfig({
   output: 'server',
   session: false,
   adapter: cloudflare({ imageService: 'passthrough' }),
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss()], define: { __SITE_BUILD_ID__: JSON.stringify(Date.now().toString(36)) } },
   devToolbar: { enabled: false },
 });

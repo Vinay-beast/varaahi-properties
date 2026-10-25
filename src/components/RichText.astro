@@ -1,0 +1,4 @@
+---
+const {text=''}=Astro.props as {text:string};const blocks=text.replace(/\r\n/g,'\n').split(/\n\s*\n/).filter(Boolean);
+---
+<div class="rich-text">{blocks.map(block=>block.startsWith('## ')?<h2>{block.slice(3)}</h2>:block.split('\n').every(l=>l.startsWith('- '))?<ul>{block.split('\n').map(l=><li>{l.slice(2)}</li>)}</ul>:<p>{block}</p>)}</div>
