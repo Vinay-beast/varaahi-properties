@@ -1,0 +1,7 @@
+---
+const {label}=Astro.props as {label:string};
+---
+<div class="table-frame">
+ <p class="table-hint">Scroll across to see all columns <span aria-hidden="true">↔</span></p>
+ <div class="table-wrap" role="region" aria-label={label} tabindex="0"><slot/></div>
+</div>

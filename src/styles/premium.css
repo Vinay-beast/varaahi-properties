@@ -93,3 +93,116 @@ body:has(form :focus) .floating{opacity:0;pointer-events:none}
  .footer{padding-top:36px}.footer-grid{gap:24px}.footer-bottom{padding-bottom:75px}.contact-grid{gap:16px}
 }
 @media(max-width:480px){.filters{grid-template-columns:1fr}.filters .select-value{white-space:normal}.advanced-fields{grid-template-columns:1fr 1fr}}
+
+/* Consistent reading, form and table layouts across public and owner pages. */
+main{overflow-wrap:break-word}
+.reading-page{max-width:800px;padding-bottom:64px}
+.reading-page>h2{font-size:1.35rem;margin:32px 0 14px;line-height:1.4}
+.reading-page>p{font-size:.95rem;line-height:1.9}
+.page-head{padding-bottom:36px}
+.panel>h2:first-child,.panel>.section-heading h2{line-height:1.35}
+.panel>p:last-child{margin-bottom:0}
+.panel .section-heading{gap:20px;flex-wrap:wrap}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.field{font-size:.86rem;font-weight:650;line-height:1.65;gap:9px}
+.field>label{font-size:inherit;font-weight:inherit;line-height:inherit}
+.field input,.field textarea,.field select,.field .select-trigger{font-size:.94rem;font-weight:500;line-height:1.55}
+.field input,.field .select-trigger{min-height:50px}
+.field .hint{font-size:.76rem;font-weight:400;margin:0}
+.form-grid>.button{grid-column:1/-1;justify-self:start;min-width:180px;max-width:100%;margin-top:4px}
+.form-grid>.check{grid-column:1/-1}
+.check{font-size:.83rem;line-height:1.7;gap:12px;max-width:100%}
+.check input{flex:none;margin-top:4px}
+.check a{text-underline-offset:3px}
+.form-grid>.notice{margin:0;border-radius:10px;padding:16px 18px;background:#edf3e7;border:1px solid #d6e3cd;font-size:.8rem;line-height:1.7}
+.form-grid>.form-status{margin:0}
+.form-section{min-width:0;border:1px solid var(--line);border-radius:12px;padding:22px;margin:8px 0 0;background:#fcfdfb}
+.form-section legend{padding:0 8px;font-size:.9rem;font-weight:750;color:var(--ink)}
+.form-section .form-grid{gap:22px}
+.form-grid>fieldset:not(.form-section){border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.form-grid>fieldset legend{font-size:.9rem;font-weight:750;padding:0 8px}
+.form-grid>fieldset .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.enquiry-submit{display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px;margin-top:0}
+.enquiry-submit .cf-turnstile{flex:0 0 150px;min-height:140px}
+.submit-copy{flex:1 1 180px;min-width:0}
+.submit-copy .button{width:100%;min-height:50px}
+.submit-copy .hint{font-size:.75rem;margin:10px 0 0;line-height:1.7}
+.contact-form{padding:32px}.contact-form>p{margin-bottom:28px}
+.contact-grid>.panel{margin-bottom:0}
+.table-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white;margin-top:20px}
+.table-wrap{max-width:100%;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#9db297 #eef3ea}
+.table-wrap:focus-visible{outline:2px solid #537759;outline-offset:-3px}
+.table-frame table{min-width:620px;border-collapse:separate;border-spacing:0;font-size:.85rem;line-height:1.65}
+.table-frame th,.admin-main .table-frame th{background:#eaf0e5;color:#354e3d;font-size:.72rem;letter-spacing:.04em;font-weight:750;text-transform:none;white-space:nowrap;padding:16px 18px}
+.table-frame td,.admin-main .table-frame td{padding:18px;vertical-align:middle;border-bottom:1px solid #e6ece2;max-width:340px;overflow-wrap:anywhere}
+.table-frame tbody tr:nth-child(even){background:#f8faf6}
+.table-frame tbody tr:hover{background:#eef4e8}
+.table-frame tbody tr:last-child td{border-bottom:0}
+.table-frame td:first-child{font-weight:650}
+.table-frame td a{display:inline-block;min-height:32px;padding:4px 0;text-decoration-thickness:1px;text-underline-offset:4px}
+.table-hint{display:none;padding:10px 16px;margin:0;background:#f5f8f1;border-bottom:1px solid var(--line);font-size:.73rem;color:#526348}
+.table-hint span{float:right;font-size:1rem}
+.admin-main{max-width:1320px;padding:0 40px 64px}
+.admin-main>.page-head{max-width:100%;padding:32px 0}
+.admin-main>.page-head h1{font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.25}
+.admin-main .panel{padding:28px;margin-bottom:28px}
+.admin-main .panel .panel{padding:22px;margin-bottom:0}
+.admin-main .panel h2{font-size:1.35rem;margin-bottom:20px}
+.admin-main .section-heading h2{margin:0}
+.admin-main .panel>h2+.hint{margin-top:-8px;margin-bottom:24px}
+.admin-main form>.actions{gap:16px}
+.admin-main .actions>.check{padding:12px 16px;border:1px solid var(--line);border-radius:9px;background:#f8faf5;flex:1 1 240px}
+.admin-main .filters{align-items:end;margin-bottom:24px}
+.admin-main .filters>.actions{padding-top:4px}
+.admin-main .stat{padding:20px;background:linear-gradient(135deg,#fff,#f2f6ed)}
+.admin-main .stat strong{font-size:1.8rem;margin-bottom:10px}
+.admin-main .stat span{font-size:.8rem;line-height:1.5}
+.admin-main .lead-head{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.admin-main .lead-head h2{margin:12px 0 6px}
+.admin-main .lead-head p{margin:0}
+.admin-main .panel>form[data-admin=lead],.admin-main .panel>form[data-admin=visit]{border-top:1px solid var(--line);padding-top:24px;margin-top:24px}
+.admin-main details.panel>summary{padding:2px 0;font-size:.95rem;line-height:1.6}
+.row-editor{margin:16px 0;padding:20px}
+.row-editor .form-grid{align-items:start}
+[data-array]>h3{margin-top:12px;font-size:1rem}
+[data-array]>button{margin-top:4px}
+.media-admin .form-grid{grid-template-columns:1fr}
+.media-admin .hint{overflow-wrap:anywhere}
+.media-admin .panel{border:1px solid #d8e2d2}
+.auth{margin:40px auto 64px;padding:32px;border-radius:18px;box-shadow:0 10px 36px #173e350b}
+.auth .form-grid{grid-template-columns:1fr}
+.auth .button{width:100%}
+.auth form{margin:24px 0}
+.auth>p.hint{padding-top:18px;border-top:1px solid var(--line);font-size:.8rem;line-height:1.75}
+.gallery-dialog .actions{gap:10px;flex-wrap:wrap}
+.gallery-dialog .button{min-width:44px}
+body:has(.property-detail) .floating{display:none}
+body:has([data-enquiry]) .floating{display:none}
+@media(min-width:768px) and (max-width:1100px){
+ .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .header>.nav{display:none}.mobile-menu{display:block;position:relative}
+ .mobile-menu summary{cursor:pointer;padding:12px 16px;border:1px solid var(--line);list-style:none;font-size:.8rem}
+ .mobile-menu nav{position:absolute;right:0;top:54px;z-index:30;background:white;padding:24px;width:260px;box-shadow:0 10px 30px #173e3520;display:grid;gap:20px}
+ .admin-shell{grid-template-columns:180px minmax(0,1fr)}.admin-main{padding:0 24px 48px}
+ .admin-main .form-grid{grid-template-columns:1fr}.admin-main .filters{grid-template-columns:1fr 1fr}
+ .contact-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:24px}.contact-grid .form-grid{grid-template-columns:1fr}
+ .form-grid>fieldset .actions{grid-template-columns:1fr 1fr}
+}
+@media(max-width:767px){
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:22px}.form-grid>.full{grid-column:1/-1}
+ .field{font-size:.87rem}.field input,.field textarea,.field select,.field .select-trigger{font-size:16px}
+ .form-grid>.button{justify-self:stretch;min-width:0;width:100%}
+ .form-section{padding:18px 16px}.form-section .form-grid{gap:20px}
+ .form-grid>fieldset .actions{grid-template-columns:1fr}
+ .panel,.contact-form,.contact-info{padding:24px 20px}
+ .enquiry-submit{gap:18px;padding-top:20px}.submit-copy{flex-basis:100%}.enquiry-submit .cf-turnstile{margin:auto}
+ .table-hint{display:block}.table-frame th,.table-frame td,.admin-main .table-frame th,.admin-main .table-frame td{padding:14px 16px}
+ .admin-main{padding:0 16px 48px}.admin-main .panel{padding:22px 18px;margin-bottom:22px}.admin-main .panel .panel{padding:18px 14px}
+ .admin-main .stats{gap:12px}.admin-main .stat{padding:18px 14px}.admin-main .stat span{font-size:.75rem}
+ .admin-main>.page-head{padding:26px 0}.admin-main .section-heading{flex-direction:column;align-items:stretch}
+ .admin-main .section-heading .button{width:100%}.admin-main .filters{grid-template-columns:1fr;padding:20px 18px}
+ .admin-main .lead-head>.hint{width:100%}.admin-main .actions>.button{flex:1 1 100%}
+ .row-editor{padding:16px}.auth{margin:24px auto 48px;padding:26px 20px}
+ .reading-page{width:calc(100% - 40px)}.reading-page>h2{font-size:1.2rem;margin-top:28px}
+ .gallery-dialog{padding:12px}.gallery-dialog img{height:55vh}.gallery-dialog .actions .button{width:auto;flex:1 1 auto;padding:10px}
+}
