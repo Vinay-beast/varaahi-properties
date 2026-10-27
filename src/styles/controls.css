@@ -21,7 +21,7 @@ select:not(.select-source) {
   background: #fbfcf9; color: #173e35;
   font: inherit; font-size: .88rem; font-weight: 550; line-height: 1.5;
   text-align: left; cursor: pointer;
-  box-shadow: 0 1px 2px #173e3504;
+  box-shadow: none;
 }
 .select-trigger::after {
   content: ''; position: absolute; right: 18px; top: calc(50% - 5px);

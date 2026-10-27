@@ -2,4 +2,4 @@
 import type {z} from 'zod';import type {faqSchema} from '../lib/upgrade';
 const {items}=Astro.props as {items:z.infer<typeof faqSchema>[]};
 ---
-<div class="faq-list">{items.map((item,i)=><details><summary><span class="faq-number">{String(i+1).padStart(2,'0')}</span><span>{item.question}</span><span class="faq-toggle" aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
+<div class="faq-list">{items.map(item=><details><summary><span>{item.question}</span><span class="faq-toggle" aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
