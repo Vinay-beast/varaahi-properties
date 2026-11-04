@@ -1,4 +1,5 @@
 import type {APIRoute} from 'astro';
+import {jsonBody,RequestError} from '../../lib/security';
 import {env} from 'cloudflare:workers';
 import {db} from '../../lib/data';
 import {rateLimit} from '../../lib/auth';
@@ -10,8 +11,7 @@ export const POST:APIRoute=async({request,url})=>{
   if(!env.TURNSTILE_SECRET)return fail('Online enquiries are not available yet. Please call or WhatsApp us.',503);
   const ip=request.headers.get('cf-connecting-ip')||'local';
   if(!await rateLimit(`enquiry:${ip}`,5,3600))return fail('Please call us, or try again in an hour.',429);
-  const raw=await request.text();if(raw.length>16000)return fail('Message is too long',413);
-  const body=JSON.parse(raw);if(body.website)return fail('Invalid submission');
+  const body=await jsonBody(request,16000);if(body.website)return fail('Invalid submission');
   const extra=leadExtraSchema.safeParse({...body,category:body.category||(body.property_id?'property':'general')});
   if(!extra.success)return fail('Please check the additional enquiry details.');
   const category=extra.data.category;
@@ -34,5 +34,5 @@ export const POST:APIRoute=async({request,url})=>{
   if(category==='site-visit')await db().batch([insert,db().prepare('INSERT INTO site_visits(id,enquiry_id,preferred_date,preferred_time,visitors) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),id,x.preferred_date,x.preferred_time,x.visitors)]);
   else await insert.run();
   return Response.json({message:category==='site-visit'?'Your site visit request has been received. This is not a confirmed appointment; we will contact you to agree a time.':'Thank you. Your enquiry has been received. We will contact you using the details you provided.'});
- }catch{return fail('We could not send your enquiry. Please try again or call us.',503);}
+ }catch(error){if(error instanceof RequestError)return fail(error.message,error.status);return fail('We could not send your enquiry. Please try again or call us.',503);}
 };

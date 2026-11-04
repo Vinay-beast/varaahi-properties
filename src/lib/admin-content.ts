@@ -39,6 +39,7 @@ export async function manageContent(action:string,body:Record<string,unknown>):P
  if(action==='site-content'){
   const allowed=['hero_description','home_sections','about_mission','about_vision','about_values','about_team','about_milestones','about_why','about_approach','about_guidance','about_achievements','footer_text','default_seo_description','blog_categories'];
   const faqs=faqsSchema.safeParse(body.faqs);if(!faqs.success)return fail('Each FAQ needs a question and answer');
+  if(allowed.some(k=>body[k]!==undefined&&typeof body[k]!=='string'))return fail('Website content must be text');
   const values=Object.fromEntries(allowed.map(k=>[k,String(body[k]||'').trim()]));
   if(Object.values(values).some(v=>v.length>10000))return fail('A section is too long');
   if(!values.blog_categories)return fail('Add at least one blog category');

@@ -1,20 +1,27 @@
 import type { APIRoute } from 'astro';
+import { jsonBody, RequestError } from '../../../lib/security';
 import { env } from 'cloudflare:workers';
 import { manageContent } from '../../../lib/admin-content';
 import { propertyCategories } from '../../../lib/categories';
 import { db, revisionSQL } from '../../../lib/data';
-import { COOKIE, equal, hash, passwordHash, randomToken, rateLimit } from '../../../lib/auth';
+import { COOKIE, equal, hash, passwordHash, randomToken, rateLimit, sessionCookieOptions } from '../../../lib/auth';
 import { propertySchema, plotSchema, safeUrl, mapsUrl, ownerIdentifierSchema } from '../../../lib/validation';
 const fail=(error:string,status=400)=>Response.json({error},{status});
 export const POST:APIRoute=async(ctx)=>{
  try {
-  if(Number(ctx.request.headers.get('content-length'))>100000)return fail('Request too large',413);
-  const raw=await ctx.request.text();if(raw.length>100000)return fail('Request too large',413);
-  const body=JSON.parse(raw);const action=ctx.params.action;
+  const body=await jsonBody(ctx.request,100000);const action=ctx.params.action;
+  const idPattern=/^[a-zA-Z0-9_-]{1,80}$/;
+  for(const key of ['id','property_id'])if(body[key]!==undefined&&body[key]!==''&&(typeof body[key]!=='string'||!idPattern.test(body[key] as string)))return fail('Invalid record identifier');
+  const requiresId=['delete-property','save-details','archive-property','delete-blog','delete-testimonial','enquiry','delete-enquiry','delete-plot','lead','visit'];
+  if(requiresId.includes(action||'')&&!body.id)return fail('A record identifier is required');
+  if(action==='save-plot'&&!body.property_id)return fail('A parent property is required');
+  if(action==='archive-property'&&![0,1].includes(body.archived as number))return fail('Invalid archive state');
+  if(action==='save-details'&&![0,1].includes(body.investor_featured as number))return fail('Invalid featured state');
   const ip=ctx.request.headers.get('cf-connecting-ip')||'local';
   if(action==='login'||action==='setup'){
    if(!await rateLimit(`auth:${ip}`,8,900))return fail('Too many attempts. Try again in 15 minutes.',429);
-   const username=String(body.username||'').trim().toLowerCase(), password=String(body.password||'');
+   if(typeof body.username!=='string'||typeof body.password!=='string')return fail('Enter an email or username and password');
+   const username=body.username.trim().toLowerCase(), password=body.password;
    if(!ownerIdentifierSchema.safeParse(username).success||password.length<14||password.length>128)return fail('Use a valid email or username and a password of 14–128 characters');
    if(action==='setup'){
     if(!env.SETUP_TOKEN||!equal(String(body.token||''),env.SETUP_TOKEN))return fail('Setup is not available',403);
@@ -26,14 +33,14 @@ export const POST:APIRoute=async(ctx)=>{
     if(!user||!equal(computed,user.password_hash))return fail('Incorrect username or password',401);
    }
    const token=randomToken();await db().prepare('INSERT INTO admin_sessions(token_hash,user_id,expires_at) VALUES (?,?,?)').bind(await hash(token),'owner',Math.floor(Date.now()/1000)+28800).run();
-   ctx.cookies.set(COOKIE,token,{path:'/',httpOnly:true,secure:true,sameSite:'strict',maxAge:28800});
+   ctx.cookies.set(COOKIE,token,sessionCookieOptions);
    return Response.json({redirect:'/admin'});
   }
   if(!ctx.locals.admin)return fail('Please sign in',401);
   const managed=await manageContent(action||'',body);if(managed)return managed;
   if(action==='logout'||action==='revoke'){
    await db().prepare(action==='revoke'?'DELETE FROM admin_sessions WHERE user_id=?':'DELETE FROM admin_sessions WHERE token_hash=?').bind(action==='revoke'?ctx.locals.admin.id:ctx.locals.admin.tokenHash).run();
-   ctx.cookies.delete(COOKIE,{path:'/'});return Response.json({redirect:'/admin/login'});
+   ctx.cookies.delete(COOKIE,{path:'/',secure:true,httpOnly:true,sameSite:'strict'});return Response.json({redirect:'/admin/login'});
   }
   if(action==='save-property'){
    const parsed=propertySchema.safeParse(body.property);if(!parsed.success)return fail(parsed.error.issues.map(i=>`${i.path.join('.')}: ${i.message}`).join('; '));
@@ -52,6 +59,7 @@ export const POST:APIRoute=async(ctx)=>{
   }
   if(action==='settings'){
    const allowed=['business_name','phone','whatsapp','email','address','hours','heading','about','categories','social_url','office_maps_url','hero_media_id'];
+   if(allowed.some(k=>body[k]!==undefined&&typeof body[k]!=='string'))return fail('Business details must be text');
    const values=Object.fromEntries(allowed.map(k=>[k,String(body[k]||'').trim()]));
    values.categories=propertyCategories(values.categories).join('\n');
    if(!values.categories)return fail('Add at least one property category');
@@ -63,7 +71,7 @@ export const POST:APIRoute=async(ctx)=>{
    return Response.json({message:'Business details saved'});
   }
   if(action==='enquiry'){
-   if(!['new','contacted','closed'].includes(body.status))return fail('Invalid status');
+   if(!['new','contacted','closed'].includes(body.status as string))return fail('Invalid status');
    await db().prepare('UPDATE enquiries SET status=?,lead_status=? WHERE id=?').bind(body.status,body.status,body.id).run();return Response.json({message:'Enquiry updated'});
   }
   if(action==='delete-enquiry'){await db().prepare('DELETE FROM enquiries WHERE id=?').bind(body.id).run();return Response.json({reload:true});}
@@ -82,5 +90,5 @@ export const POST:APIRoute=async(ctx)=>{
    return Response.json({message:'Interrupted uploads and expired sessions cleaned up'});
   }
   return fail('Unknown action',404);
- } catch {return fail('Unable to save. Check for duplicate names or slugs and try again.',400);}
+ } catch (error) {if(error instanceof RequestError)return fail(error.message,error.status);return fail('Unable to save. Check for duplicate names or slugs and try again.',400);}
 };

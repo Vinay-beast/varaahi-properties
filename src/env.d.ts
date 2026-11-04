@@ -12,5 +12,5 @@ declare namespace Cloudflare {
   }
 }
 declare namespace App {
-  interface Locals { admin?: { id: string; username: string; tokenHash: string }; nonce: string; }
+  interface Locals { admin?: { id: string; username: string; tokenHash: string }; csrfToken?: string; }
 }

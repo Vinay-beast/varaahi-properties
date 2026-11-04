@@ -1,5 +1,6 @@
+const csrfHeaders=()=>({'X-CSRF-Token':document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content||''});
 async function send(action:string,body:unknown,status?:HTMLElement){
- const response=await fetch(`/api/admin/${action}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const response=await fetch(`/api/admin/${action}`,{method:'POST',headers:{'Content-Type':'application/json',...csrfHeaders()},body:JSON.stringify(body)});
  const result=await response.json() as {error?:string;message?:string;redirect?:string;reload?:boolean};if(!response.ok)throw new Error(result.error||'Unable to save');
  if(result.redirect)location.assign(result.redirect);else if(result.reload)location.reload();else if(status){status.textContent=result.message||'Saved';status.className='form-status success';}
 }
@@ -52,7 +53,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-media]').forEach(form=>for
     if(file.type.startsWith('image/')){body.set('file',await optimize(file,1600,.84),'photo.webp');body.set('thumbnail',await optimize(file,640,.76),'thumbnail.webp');}
     else body.set('file',file);
    }
-   const response=await fetch('/api/admin/media',{method:'POST',body});const result=await response.json() as {error?:string;message?:string;redirect?:string;reload?:boolean};if(!response.ok)throw new Error(result.error||'Unable to save');
+   const response=await fetch('/api/admin/media',{method:'POST',headers:csrfHeaders(),body});const result=await response.json() as {error?:string;message?:string;redirect?:string;reload?:boolean};if(!response.ok)throw new Error(result.error||'Unable to save');
   }
   location.reload();
  }catch(e){status.textContent=(e as Error).message;status.className='form-status error';}finally{button.disabled=false;}

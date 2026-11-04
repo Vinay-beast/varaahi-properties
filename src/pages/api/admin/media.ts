@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import {boundedBody,RequestError} from '../../../lib/security';
 import { env } from 'cloudflare:workers';
 import { db, revisionSQL } from '../../../lib/data';
 import { fileKind } from '../../../lib/validation';
@@ -7,8 +8,12 @@ export const POST:APIRoute=async({request,locals})=>{
  if(!locals.admin)return fail('Please sign in',401);
  if(!env.MEDIA)return fail('Photo and brochure storage is not connected yet',503);
  try {
-  if(Number(request.headers.get('content-length'))>12582912)return fail('Upload limit is 12 MB',413);
-  const form=await request.formData(),action=String(form.get('action')||'upload');
+  const contentType=request.headers.get('content-type')||'';
+  if(!contentType.toLowerCase().startsWith('multipart/form-data;'))return fail('Use multipart/form-data',415);
+  const bytesBody=await boundedBody(request,12582912);
+  const form=await new Response(bytesBody as Uint8Array<ArrayBuffer>,{headers:{'Content-Type':contentType}}).formData(),action=String(form.get('action')||'upload');
+  if(!['upload','update','delete'].includes(action))return fail('Invalid media action');
+  for(const key of ['id','owner_id','property_id']){const value=form.get(key);if(value!==null&&(typeof value!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(value)))return fail('Invalid record identifier');}
   const ownerType=String(form.get('owner_type')||'property');
   if(!['property','blog','testimonial'].includes(ownerType))return fail('Invalid media destination');
   const content=ownerType!=='property',table=content?'content_media':'property_media',ownerColumn=content?'owner_id':'property_id';
@@ -51,5 +56,5 @@ export const POST:APIRoute=async({request,locals})=>{
   if(thumbnail&&thumbKey)await env.MEDIA.put(thumbKey,thumbnail,{httpMetadata:{contentType:'image/webp'},storageClass:'Standard'});
   await db().batch([db().prepare(`UPDATE ${table} SET ready=1 WHERE id=?`).bind(id),db().prepare(revisionSQL)]);
   return Response.json({reload:true});
- }catch{return fail('Upload could not be completed. Retry, or use maintenance cleanup for interrupted uploads.',503);}
+ }catch(error){if(error instanceof RequestError)return fail(error.message,error.status);return fail('Upload could not be completed. Retry, or use maintenance cleanup for interrupted uploads.',503);}
 };

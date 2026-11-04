@@ -9,6 +9,7 @@ export async function catalogue(params:URLSearchParams){
  if(params.get('investor')==='1')where.push('p.investor_featured=1');
  const orders:Record<string,string>={featured:'p.featured DESC,p.display_order,p.created_at DESC',newest:'p.created_at DESC',price_asc:'p.price IS NULL,p.price ASC',price_desc:'p.price IS NULL,p.price DESC',area_asc:'p.area_value ASC',area_desc:'p.area_value DESC'};
  let sort=params.get('sort')||'featured';if(sort.startsWith('area_')&&!params.get('unit'))sort='featured';
+ if(!Object.hasOwn(orders,sort))sort='featured';
  if(sort.startsWith('price_')&&!params.get('price_unit')){where.push("p.price_unit='total'");}
  const clause=where.join(' AND '),page=pageNumber(params),limit=12;
  const count=await db().prepare('SELECT COUNT(*) total FROM properties p WHERE '+clause).bind(...args).first<{total:number}>();

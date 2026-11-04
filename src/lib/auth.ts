@@ -2,6 +2,13 @@ import { env } from 'cloudflare:workers';
 import type { APIContext } from 'astro';
 import { db } from './data';
 export const COOKIE='__Host-varaahi';
+export const sessionCookieOptions={path:'/',httpOnly:true,secure:true,sameSite:'strict' as const,maxAge:28800};
+export async function csrfToken(tokenHash:string) {
+ if(!env.PASSWORD_PEPPER)throw new Error('Authentication is not configured');
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.PASSWORD_PEPPER),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const signature=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('csrf:'+tokenHash));
+ return Array.from(new Uint8Array(signature),n=>n.toString(16).padStart(2,'0')).join('');
+}
 export const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
 export async function hash(value:string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,'0')).join(''); }
 export function equal(a:string,b:string) { let d=a.length^b.length; for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0; }
