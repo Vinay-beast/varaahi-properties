@@ -1,6 +1,6 @@
 import {chromium} from '@playwright/test';import lighthouse from 'lighthouse';import {launch} from 'chrome-launcher';import {writeFile,mkdir} from 'node:fs/promises';
 const mode=process.env.AUDIT_MODE==='desktop'?'desktop':'mobile';
-const base=process.env.TEST_URL||'https://varaahiproperties.com';const out=process.env.AUDIT_DIR||'docs/audits';await mkdir(out,{recursive:true});
+const base=process.env.TEST_URL||'https://varaahiproperties.com';const out=process.env.AUDIT_DIR||'.tools/reports/performance';await mkdir(out,{recursive:true});
 const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto(base,{waitUntil:'networkidle'});await page.screenshot({path:out+'/home-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.goto(base,{waitUntil:'networkidle'});await page.screenshot({path:out+'/home-mobile.png',fullPage:true});await browser.close();
 const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--no-sandbox'],logLevel:'silent'});
 try{

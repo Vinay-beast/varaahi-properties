@@ -1,9 +1,9 @@
 ---
-import HomeExtras from '../components/HomeExtras.astro';
-import Base from '../layouts/Base.astro';
-import LandArt from '../components/LandArt.astro';
-import Card from '../components/Card.astro';
-import { listings,settings,db } from '../lib/data';
+import HomeExtras from '../frontend/components/HomeExtras.astro';
+import Base from '../frontend/layouts/Base.astro';
+import LandArt from '../frontend/components/LandArt.astro';
+import Card from '../frontend/components/Card.astro';
+import { listings,settings,db } from '../backend/db/data';
 const [s,all]=await Promise.all([settings(),listings()]);
 const featured=all.filter(p=>p.featured).slice(0,3);
 const heading=s.heading==='Your next chapter starts with the right land.'?'Your place. Your possibilities.':s.heading;

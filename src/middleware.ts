@@ -1,8 +1,8 @@
 import { defineMiddleware } from 'astro:middleware';
 import { env } from 'cloudflare:workers';
-import { session, sameOrigin, csrfToken, equal } from './lib/auth';
-import { db } from './lib/data';
-import { secureResponse, httpsRedirect } from './lib/security';
+import { session, sameOrigin, csrfToken, equal } from './backend/auth';
+import { db } from './backend/db/data';
+import { secureResponse, httpsRedirect } from './backend/security';
 declare const __SITE_BUILD_ID__:string;
 export const onRequest=defineMiddleware(async(context,next)=>{
  const path=context.url.pathname;

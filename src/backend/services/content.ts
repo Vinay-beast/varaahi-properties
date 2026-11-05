@@ -1,4 +1,4 @@
-import {db,type Media} from './data';
+import {db,type Media} from '../db/data';
 export interface BlogPost{id:string;title:string;slug:string;category:string;excerpt:string;body:string;author:string;seo_title:string;seo_description:string;featured:number;published:number;published_at:string|null;updated_at:string;cover_id?:string;cover_alt?:string;}
 export interface Testimonial{id:string;name:string;location:string;quote:string;rating:number|null;property_id:string|null;consent_confirmed:number;published:number;display_order:number;photo_id?:string;}
 export interface Programme{slug:string;title:string;eyebrow:string;introduction:string;body:string;faqs_json:string;enabled:number;display_order:number;seo_description:string;}

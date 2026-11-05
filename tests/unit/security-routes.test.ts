@@ -2,11 +2,11 @@ import {beforeEach,describe,it,expect,vi} from 'vitest';
 import type {APIContext} from 'astro';
 const mocks=vi.hoisted(()=>({run:vi.fn(),first:vi.fn(),all:vi.fn(),bind:vi.fn(),prepare:vi.fn(),batch:vi.fn(),rate:vi.fn(),put:vi.fn()}));
 vi.mock('cloudflare:workers',()=>({env:{MEDIA:{put:mocks.put},PASSWORD_PEPPER:'unit-test-only'}}));
-vi.mock('../../src/lib/data',()=>({db:()=>({prepare:mocks.prepare,batch:mocks.batch}),revisionSQL:'UPDATE revision',listingSelect:'SELECT p.* FROM properties p'}));
-vi.mock('../../src/lib/auth',()=>({COOKIE:'__Host-varaahi',equal:()=>false,hash:async()=>'',passwordHash:async()=>'',randomToken:()=>'',rateLimit:mocks.rate,sessionCookieOptions:{}}));
+vi.mock('../../src/backend/db/data',()=>({db:()=>({prepare:mocks.prepare,batch:mocks.batch}),revisionSQL:'UPDATE revision',listingSelect:'SELECT p.* FROM properties p'}));
+vi.mock('../../src/backend/auth',()=>({COOKIE:'__Host-varaahi',equal:()=>false,hash:async()=>'',passwordHash:async()=>'',randomToken:()=>'',rateLimit:mocks.rate,sessionCookieOptions:{}}));
 import {POST as admin} from '../../src/pages/api/admin/[action]';
 import {POST as media} from '../../src/pages/api/admin/media';
-import {catalogue} from '../../src/lib/catalogue';
+import {catalogue} from '../../src/backend/services/catalogue';
 const call=(action:string,body:unknown)=>admin({request:new Request('https://varaahiproperties.com/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),params:{action},locals:{admin:{id:'owner',tokenHash:'test'}}} as unknown as APIContext);
 beforeEach(()=>{vi.clearAllMocks();mocks.rate.mockResolvedValue(true);mocks.first.mockResolvedValue({total:0});mocks.all.mockResolvedValue({results:[]});mocks.prepare.mockReturnValue({bind:mocks.bind,first:mocks.first});mocks.bind.mockReturnValue({run:mocks.run,first:mocks.first,all:mocks.all});});
 describe('server-side form validation',()=>{

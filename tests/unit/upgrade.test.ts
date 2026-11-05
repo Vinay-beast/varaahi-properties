@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {videoEmbed,validVisitDate,csvCell,testimonialSchema,detailsSchema,emptyDetails} from '../../src/lib/upgrade';
+import {videoEmbed,validVisitDate,csvCell,testimonialSchema,detailsSchema,emptyDetails} from '../../src/backend/upgrade';
 describe('premium content boundaries',()=>{
  it('accepts known video providers and rejects spoofed hosts and scripts',()=>{expect(videoEmbed('https://youtu.be/abcdefghijk')).toBe('https://www.youtube-nocookie.com/embed/abcdefghijk');expect(videoEmbed('https://vimeo.com/123456')).toBe('https://player.vimeo.com/video/123456');for(const url of ['javascript:alert(1)','https://youtube.com.evil.test/watch?v=abcdefghijk','http://youtu.be/abcdefghijk','https://evil.test/123'])expect(videoEmbed(url)).toBeNull();});
  it('validates calendar dates and bounded booking windows',()=>{expect(validVisitDate('2026-11-01','2026-10-25')).toBe(true);for(const d of ['2026-02-30','2026-10-24','2028-01-01','tomorrow'])expect(validVisitDate(d,'2026-10-25')).toBe(false);});

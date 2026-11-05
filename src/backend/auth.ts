@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type { APIContext } from 'astro';
-import { db } from './data';
+import { db } from './db/data';
 export const COOKIE='__Host-varaahi';
 export const sessionCookieOptions={path:'/',httpOnly:true,secure:true,sameSite:'strict' as const,maxAge:28800};
 export async function csrfToken(tokenHash:string) {

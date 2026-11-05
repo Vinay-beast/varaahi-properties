@@ -44,5 +44,5 @@ try{
  if(id){try{await post('delete-property',{id});}catch{console.error('QA listing requires cleanup: '+id);}}
  await browser.close();
  if(ownerCreated){const r=spawnSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','d1','execute','DB',remote?'--remote':'--local','--command',`DELETE FROM admin_users WHERE username='${username}'`],{encoding:'utf8',env:{...process.env,WRANGLER_SEND_METRICS:'false'}});if(r.status!==0)throw new Error('QA owner cleanup failed');console.log('Temporary QA owner removed');}
- await mkdir('docs',{recursive:true});await writeFile(`docs/qa-admin-${remote?'production':'local'}.json`,JSON.stringify({url:base,time:new Date().toISOString(),checks:results},null,2)+'\n');
+ await mkdir('.tools/reports',{recursive:true});await writeFile(`.tools/reports/qa-admin-${remote?'production':'local'}.json`,JSON.stringify({url:base,time:new Date().toISOString(),checks:results},null,2)+'\n');
 }

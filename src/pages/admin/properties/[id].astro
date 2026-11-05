@@ -1,6 +1,6 @@
 ---
-import PropertyDetailsEditor from '../../../components/PropertyDetailsEditor.astro';
-import Admin from '../../../layouts/Admin.astro';import {propertyCategories} from '../../../lib/categories';import {db,media,plots,settings,type Property} from '../../../lib/data';
+import PropertyDetailsEditor from '../../../frontend/components/PropertyDetailsEditor.astro';
+import Admin from '../../../frontend/layouts/Admin.astro';import {propertyCategories} from '../../../backend/services/categories';import {db,media,plots,settings,type Property} from '../../../backend/db/data';
 const isNew=Astro.params.id==='new',s=await settings();
 const p=isNew?null:await db().prepare('SELECT * FROM properties WHERE id=?').bind(Astro.params.id).first<Property>();
 if(!isNew&&!p)return Astro.redirect('/admin');

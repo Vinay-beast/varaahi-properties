@@ -1,5 +1,6 @@
-import {chromium} from '@playwright/test';import {readFile,writeFile} from 'node:fs/promises';
+import {chromium} from '@playwright/test';import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const base='http://127.0.0.1:4322',browser=await chromium.launch(),context=await browser.newContext(),page=await context.newPage(),checks=[];
+await mkdir('.tools/reports/upgrade',{recursive:true});
 const check=(v,label)=>{if(!v)throw new Error(label);checks.push(label);console.log('PASS '+label);};
 try{
  const creds=JSON.parse(await readFile('.tools/upgrade-local-login.json','utf8'));const login=await context.request.post(base+'/api/admin/login',{headers:{Origin:base},data:creds});check(login.ok(),'local owner login');
@@ -11,4 +12,4 @@ try{
  await page.goto(base+'/admin/programmes/landowners');await page.locator('[name=enabled]').uncheck();await page.getByRole('button',{name:'Save programme'}).click();await page.locator('.success').waitFor();check((await fetch(base+'/programmes/landowners')).status===404,'disabling programme revokes public page');await page.goto(base+'/');check(await page.locator('.programme-nav').count()===0,'disabled programmes hidden from navigation');
  for(const width of [320,768,1024])for(const path of ['/','/contact','/properties','/properties/local-qa-premium','/site-visit','/admin','/admin/properties/local-qa-property','/admin/content']){await page.setViewportSize({width,height:900});const r=await page.goto(base+path);check(r.status()===200&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' no overflow at '+width);}
  const sitemap=await (await fetch(base+'/sitemap.xml')).text();check(sitemap.includes('/properties/local-qa-premium')&&!sitemap.includes('/programmes/landowners')&&!sitemap.includes('/blog/local-qa-article'),'sitemap contains only published content');
-}finally{await writeFile('docs/upgrade-audits/interaction-checks.json',JSON.stringify({url:base,checks,time:new Date().toISOString()},null,2));await browser.close();}
+}finally{await writeFile('.tools/reports/upgrade/interaction-checks.json',JSON.stringify({url:base,checks,time:new Date().toISOString()},null,2));await browser.close();}

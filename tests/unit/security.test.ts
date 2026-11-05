@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { boundedBody, jsonBody, httpsRedirect, secureResponse } from '../../src/lib/security';
+import { boundedBody, jsonBody, httpsRedirect, secureResponse } from '../../src/backend/security';
 vi.mock('cloudflare:workers',()=>({env:{PASSWORD_PEPPER:'unit-test-only-not-a-real-secret'}}));
-import { csrfToken, equal, sessionCookieOptions } from '../../src/lib/auth';
+import { csrfToken, equal, sessionCookieOptions } from '../../src/backend/auth';
 
 describe('request boundaries',()=>{
  it('rejects oversized streams without Content-Length',async()=>{

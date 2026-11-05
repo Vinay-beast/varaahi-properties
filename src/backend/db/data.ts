@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { propertyCategories } from './categories';
+import { propertyCategories } from '../services/categories';
 export const db = () => env.DB;
 export interface Property {
  archived:number; investor_featured:number; approval_type:string; details_json:string; created_at:string; id:string; title:string; slug:string; listing_type:string; description:string; location:string; district:string; state:string; address:string;

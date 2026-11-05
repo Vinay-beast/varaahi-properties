@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {propertyCategories} from '../../src/lib/categories';
+import {propertyCategories} from '../../src/backend/services/categories';
 it('separates the legacy literal newline categories and removes agriculture',()=>{
  expect(propertyCategories('Residential plots\\nAgricultural land\\nCommercial land\\nLayout projects')).toEqual(['Residential plots','Commercial land','Layout projects']);
 });

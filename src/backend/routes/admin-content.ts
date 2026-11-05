@@ -1,6 +1,6 @@
 import {env} from 'cloudflare:workers';
-import {db,revisionSQL} from './data';
-import {blogSchema,testimonialSchema,programmeSchema,detailsSchema,faqsSchema,leadStatuses,visitStatuses,validVisitDate} from './upgrade';
+import {db,revisionSQL} from '../db/data';
+import {blogSchema,testimonialSchema,programmeSchema,detailsSchema,faqsSchema,leadStatuses,visitStatuses,validVisitDate} from '../upgrade';
 const fail=(error:string,status=400)=>Response.json({error},{status});
 export async function manageContent(action:string,body:Record<string,unknown>):Promise<Response|undefined>{
  if(action==='save-details'){

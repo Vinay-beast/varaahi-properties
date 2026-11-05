@@ -2,9 +2,9 @@
 import '../styles/global.css';
 import '../styles/premium.css';
 import '../styles/controls.css';
-import {programmes} from '../lib/content';
+import {programmes} from '../../backend/services/content';
 import { env } from 'cloudflare:workers';
-import { settings, whatsapp } from '../lib/data';
+import { settings, whatsapp } from '../../backend/db/data';
 interface Props {title?:string;description?:string;image?:string;privatePage?:boolean;}
 const {title,description:providedDescription,image,privatePage=false}=Astro.props;
 const s=await settings();const description=providedDescription||s.default_seo_description;const canonical=new URL(Astro.url.pathname,env.SITE_URL).href;

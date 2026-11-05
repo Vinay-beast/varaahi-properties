@@ -1,6 +1,6 @@
 ---
-import TableFrame from '../../components/TableFrame.astro';
-import Admin from '../../layouts/Admin.astro';import {db,listings} from '../../lib/data';
+import TableFrame from '../../frontend/components/TableFrame.astro';
+import Admin from '../../frontend/layouts/Admin.astro';import {db,listings} from '../../backend/db/data';
 const counts=await db().prepare("SELECT (SELECT COUNT(*) FROM properties WHERE status='available' AND archived=0) available,(SELECT COUNT(*) FROM properties WHERE status<>'available' AND archived=0) unavailable,(SELECT COUNT(*) FROM properties WHERE featured=1 AND archived=0) featured,(SELECT COUNT(*) FROM enquiries) total_leads,(SELECT COUNT(*) FROM blog_posts WHERE published=1) published_blogs,(SELECT COUNT(*) FROM properties) properties,(SELECT COUNT(*) FROM properties WHERE published=1 AND archived=0) published,(SELECT COUNT(*) FROM enquiries WHERE lead_status='new') leads,(SELECT COUNT(*) FROM site_visits WHERE status='requested') visits,(SELECT COUNT(*) FROM blog_posts) blogs,(SELECT COUNT(*) FROM testimonials WHERE published=1) reviews,(SELECT COUNT(*) FROM programmes WHERE enabled=1) programmes,(SELECT COUNT(*) FROM properties WHERE archived=1) archived").first<Record<string,number>>();
 const all=await listings(true),recent=(await db().prepare('SELECT id,name,phone,lead_status status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 5').all<{id:string;name:string;phone:string;status:string;created_at:string}>()).results;
 ---

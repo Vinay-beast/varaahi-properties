@@ -3,7 +3,7 @@ import type {APIContext} from 'astro';
 const mocks=vi.hoisted(()=>({session:vi.fn(),next:vi.fn()}));
 vi.mock('astro:middleware',()=>({defineMiddleware:(handler:unknown)=>handler}));
 vi.mock('cloudflare:workers',()=>({env:{SITE_URL:'https://varaahiproperties.com',LAUNCH_READY:'false'}}));
-vi.mock('../../src/lib/auth',()=>({session:mocks.session,sameOrigin:(r:Request)=>r.headers.get('Origin')===new URL(r.url).origin,csrfToken:async()=> 'a'.repeat(64),equal:(a:string,b:string)=>a===b}));
+vi.mock('../../src/backend/auth',()=>({session:mocks.session,sameOrigin:(r:Request)=>r.headers.get('Origin')===new URL(r.url).origin,csrfToken:async()=> 'a'.repeat(64),equal:(a:string,b:string)=>a===b}));
 import {onRequest} from '../../src/middleware';
 const run=async(path='/api/admin/settings',headers:Record<string,string>={},method='POST')=>{
  const url=new URL(path,'https://varaahiproperties.com');

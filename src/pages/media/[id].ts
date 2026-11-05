@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { db } from '../../lib/data';
+import { db } from '../../backend/db/data';
 export const GET:APIRoute=async({params,url,locals,request})=>{
  if(!env.MEDIA)return new Response('Media unavailable',{status:404});
  let row=await db().prepare('SELECT m.file_key,m.thumb_key,m.mime_type,(p.published=1 AND p.archived=0) published FROM property_media m JOIN properties p ON p.id=m.property_id WHERE m.id=? AND m.ready=1').bind(params.id).first<{file_key:string;thumb_key:string|null;mime_type:string;published:number}>();

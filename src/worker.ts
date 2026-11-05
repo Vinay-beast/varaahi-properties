@@ -1,5 +1,5 @@
 import { handle } from '@astrojs/cloudflare/handler';
-import { httpsRedirect, secureResponse } from './lib/security';
+import { httpsRedirect, secureResponse } from './backend/security';
 
 // Run before Astro's asset shortcut so HTTP cannot bypass the redirect via a static file.
 export default {

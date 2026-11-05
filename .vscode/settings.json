@@ -1,0 +1,11 @@
+{
+  "files.exclude": {
+    "**/.astro": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.wrangler/tmp": true,
+    "**/.wrangler/deploy": true,
+    "**/.tools": true,
+    "**/backups": true
+  }
+}

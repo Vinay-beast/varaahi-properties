@@ -1,11 +1,11 @@
 ---
-import TableFrame from '../../components/TableFrame.astro';
+import TableFrame from '../../frontend/components/TableFrame.astro';
 import { env } from 'cloudflare:workers';
-import Gallery from '../../components/Gallery.astro';import Faq from '../../components/Faq.astro';import Video from '../../components/Video.astro';import {emptyDetails,jsonValue} from '../../lib/upgrade';
-import Base from '../../layouts/Base.astro';
-import EnquiryForm from '../../components/EnquiryForm.astro';
-import Card from '../../components/Card.astro';
-import { db,listingSelect,media,plots,listings,settings,money,maps,whatsapp,type Property } from '../../lib/data';
+import Gallery from '../../frontend/components/Gallery.astro';import Faq from '../../frontend/components/Faq.astro';import Video from '../../frontend/components/Video.astro';import {emptyDetails,jsonValue} from '../../backend/upgrade';
+import Base from '../../frontend/layouts/Base.astro';
+import EnquiryForm from '../../frontend/components/EnquiryForm.astro';
+import Card from '../../frontend/components/Card.astro';
+import { db,listingSelect,media,plots,listings,settings,money,maps,whatsapp,type Property } from '../../backend/db/data';
 const p=await db().prepare(listingSelect+' WHERE p.slug=? AND p.published=1 AND p.archived=0').bind(Astro.params.slug).first<Property>();
 if(!p){Astro.response.status=404;}
 const d={...emptyDetails,...jsonValue(p?.details_json,emptyDetails)};

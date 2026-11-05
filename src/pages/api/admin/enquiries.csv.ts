@@ -1,4 +1,4 @@
-import type {APIRoute} from 'astro';import {db} from '../../../lib/data';import {csvCell,leadCategories,leadStatuses} from '../../../lib/upgrade';
+import type {APIRoute} from 'astro';import {db} from '../../../backend/db/data';import {csvCell,leadCategories,leadStatuses} from '../../../backend/upgrade';
 export const GET:APIRoute=async({locals,url})=>{
  if(!locals.admin)return new Response('Unauthorized',{status:401});
  const where:string[]=[],args:string[]=[];

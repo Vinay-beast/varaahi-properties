@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 const base=process.env.TEST_URL||'http://127.0.0.1:4321';if(!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw new Error('Local QA only'); // Deliberately local-only. Never production.
-const out='docs/upgrade-audits';await mkdir(out,{recursive:true});
+const out='.tools/reports/upgrade';await mkdir(out,{recursive:true});
 const browser=await chromium.launch(),context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();
 const checks=[];const check=(v,label)=>{if(!v)throw new Error(label);checks.push(label);console.log('PASS '+label);};
 const post=async(action,body)=>{const r=await context.request.post(base+'/api/admin/'+action,{headers:{Origin:base},data:body});const j=await r.json();if(!r.ok())throw new Error(action+': '+JSON.stringify(j));return j;};

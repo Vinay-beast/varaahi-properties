@@ -1,4 +1,4 @@
-import {db,listingSelect,type Property} from './data';
+import {db,listingSelect,type Property} from '../db/data';
 import {pageNumber} from './content';
 export async function catalogue(params:URLSearchParams){
  const where=['p.published=1','p.archived=0'];const args:(string|number)[]=[];

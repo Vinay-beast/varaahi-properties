@@ -9,12 +9,5 @@ dist/
 playwright-report/
 test-results/
 backups/
+graphify-out/
 *.log
-
-# Reproducible detailed audit output; retain compact JSON summaries.
-docs/audits/*.png
-docs/audits/lighthouse-*.html
-docs/audits/lighthouse-*.json
-docs/upgrade-audits/performance/*.png
-docs/upgrade-audits/performance/lighthouse-*.html
-docs/upgrade-audits/performance/lighthouse-*.json

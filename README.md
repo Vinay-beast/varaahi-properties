@@ -2,6 +2,39 @@
 
 Land and plot website for **varaahiproperties.com**. Astro 7 + TypeScript + Tailwind CSS, deployed on Cloudflare Workers with D1, private R2 Standard storage, and Turnstile.
 
+## Where the code lives
+
+This is one full-stack Astro application. Astro discovers routes from `src/pages`, so keep that directory instead of moving routes into a separate backend project.
+
+| Folder or file | Purpose |
+| --- | --- |
+| `src/pages/*.astro` and page subfolders | Public website pages and owner admin screens (frontend rendered on the server) |
+| `src/frontend/components`, `src/frontend/layouts`, `src/frontend/styles` | Reusable interface, page shells and CSS |
+| `src/frontend/scripts` | Browser interactions, forms and animations |
+| `src/pages/api` | Astro HTTP entrypoints; larger handlers are in `src/backend/routes` |
+| `src/pages/media` | Authorized media delivery |
+| `src/backend/services`, `src/backend/db` | Content/catalogue operations and database helpers |
+| `src/backend/auth.ts`, `security.ts`, `validation.ts`, `upgrade.ts` | Authentication, request security and active feature validation |
+| `src/middleware.ts` | Request, session and CSRF checks |
+| `src/worker.ts` | Cloudflare entrypoint and response controls |
+| `public` | Static assets |
+| `migrations` | Ordered database schema changes; keep earlier migrations for clean installs and recovery |
+| `tests` | Regression checks; not shipped as website pages |
+| `scripts` | Maintenance, backup and explicit QA commands |
+| `docs` | Owner instructions, operations and recovery |
+
+`README.md` is the starting guide. Tests such as `categories.test.ts` and `database.py` check behavior and database changes; deleting them would remove verification, not make the website faster.
+
+Local-only folders include `node_modules` (installed packages), `dist` and `.astro` (generated build files), `.wrangler` (local Cloudflare state), `.tools` (local tool binaries/helpers), `backups` and `graphify-out` (code map). Do not reorganize dependency folders or delete local database state as routine cleanup. `.dev.vars` contains local secrets and must stay out of Git.
+
+VS Code hides generated files, installed tools and backups for navigation only; the files remain on disk. Graphify remains visible and is preserved as a pre-refactor snapshot, so its stored source paths may be historical. Maintenance reports go to ignored `.tools/reports/`; backup verification stays with its dated backup.
+
+## GitHub and deployment
+
+Saving a file does not create a commit, pushing does not automatically deploy this project, and a Cloudflare deployment does not update GitHub. Commit coherent, reviewed changes, then push them to keep GitHub current; there is no need to commit every individual edit. No automatic deployment workflow is currently configured.
+
+Before committing, inspect `git status` and `git diff`. Keep credentials, backups, tool binaries and generated test reports out of commits. Deployment is a separate explicit action described below.
+
 ## Run locally
 
 Requires Node 22.12+ and npm. Versions are locked in `package-lock.json`.
@@ -45,6 +78,5 @@ Deploy uses existing Cloudflare resources in `wrangler.jsonc`; it does not activ
 - [Owner guide](docs/OWNER-GUIDE.md)
 - [Operations, budget and security](docs/OPERATIONS.md)
 - [Backup and recovery](docs/BACKUPS.md)
-- [Delivery checklist and verification](docs/STATUS.md)
 
 No actual property inventory, prices, approvals or photographs have been supplied. The empty collection and labelled illustration are intentional. Search-engine indexing remains disabled (`LAUNCH_READY=false`) until genuine content and owner review are complete.

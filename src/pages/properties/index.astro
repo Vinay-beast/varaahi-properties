@@ -1,7 +1,7 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Card from '../../components/Card.astro';
-import {settings,db} from '../../lib/data';import {catalogue} from '../../lib/catalogue';import Pagination from '../../components/Pagination.astro';
+import Base from '../../frontend/layouts/Base.astro';
+import Card from '../../frontend/components/Card.astro';
+import {settings,db} from '../../backend/db/data';import {catalogue} from '../../backend/services/catalogue';import Pagination from '../../frontend/components/Pagination.astro';
 const s=await settings(),q=Astro.url.searchParams,result=await catalogue(q),filtered=result.rows;
 const type=q.get('type')||'',status=q.get('status')||'',min=q.get('min')||'',max=q.get('max')||'',area=q.get('area')||'',unit=q.get('unit')||'';
 const categories=s.categories.split('\n').filter(Boolean),approvals=(await db().prepare("SELECT DISTINCT approval_type FROM properties WHERE published=1 AND archived=0 AND approval_type<>'' ORDER BY approval_type").all<{approval_type:string}>()).results;
