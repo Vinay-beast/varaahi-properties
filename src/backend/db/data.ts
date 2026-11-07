@@ -11,7 +11,7 @@ export interface Media { id:string; property_id:string; file_key:string; thumb_k
 export interface Plot { id:string; plot_number:string; dimensions:string; area_value:number; area_unit:string; price:number|null; facing:string; status:string; }
 export async function settings():Promise<Record<string,string>> {
  const {results} = await db().prepare('SELECT key,value FROM site_settings').all<{key:string;value:string}>();
- return {website_design:'classic',...Object.fromEntries(results.map(r=>[r.key,r.key==='categories'?propertyCategories(r.value).join('\n'):r.value]))};
+ return Object.fromEntries(results.map(r=>[r.key,r.key==='categories'?propertyCategories(r.value).join('\n'):r.value]));
 }
 export const listingSelect = `SELECT p.*, (SELECT id FROM property_media m WHERE m.property_id=p.id AND m.ready=1 AND m.file_type='image' ORDER BY m.is_cover DESC,m.display_order LIMIT 1) cover_id, (SELECT alt_text FROM property_media m WHERE m.property_id=p.id AND m.ready=1 AND m.file_type='image' ORDER BY m.is_cover DESC,m.display_order LIMIT 1) cover_alt FROM properties p`;
 export async function listings(all=false,limit=100) { return (await db().prepare(listingSelect+(all?'':' WHERE p.published=1 AND p.archived=0')+' ORDER BY p.display_order,p.created_at DESC LIMIT ?').bind(limit).all<Property>()).results; }
