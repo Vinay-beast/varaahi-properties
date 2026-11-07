@@ -1,0 +1,38 @@
+---
+const parcels=Array.from({length:24},(_,i)=>({x:100+(i%4)*125,y:100+Math.floor(i/4)*72,gold:[5,10,14,19].includes(i)}));
+const trees=Array.from({length:14},(_,i)=>({x:65+i*43,y:i%2?574:54}));
+---
+<div class="plot-scene">
+  <svg viewBox="0 0 800 700" fill="none" role="img" aria-label="Concept illustration of land parcels, green spaces and access roads. Not an actual property or survey plan.">
+    <defs>
+      <radialGradient id="land-halo"><stop stop-color="#355b43" stop-opacity=".65"/><stop offset="1" stop-color="#10271f" stop-opacity="0"/></radialGradient>
+      <linearGradient id="land-surface" x1="60" y1="40" x2="660" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#42684d"/><stop offset="1" stop-color="#203c2c"/></linearGradient>
+      <linearGradient id="land-parcel" x1="0" y1="0" x2="90" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#79916b"/><stop offset="1" stop-color="#536e4b"/></linearGradient>
+      <linearGradient id="land-gold" x1="0" y1="0" x2="110" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#dec692"/><stop offset="1" stop-color="#9f8856"/></linearGradient>
+      <filter id="land-shadow" x="-35%" y="-35%" width="170%" height="190%"><feGaussianBlur stdDeviation="16"/></filter>
+    </defs>
+    <ellipse cx="400" cy="350" rx="390" ry="330" fill="url(#land-halo)"/>
+    <g stroke="#cdb782" stroke-opacity=".09">
+      <ellipse cx="400" cy="365" rx="350" ry="210" transform="rotate(-18 400 365)"/>
+      <ellipse cx="400" cy="365" rx="385" ry="245" transform="rotate(-18 400 365)"/>
+      <ellipse cx="400" cy="365" rx="420" ry="280" transform="rotate(-18 400 365)"/>
+    </g>
+    <path d="M112 463 447 620 739 391 405 232Z" fill="#000" opacity=".4" filter="url(#land-shadow)"/>
+    <g class="plot-scene-land" transform="translate(47 100) rotate(-23 355 305) skewX(17) scale(.88 .72)">
+      <path d="M50 68 650 68 650 608 50 608Z" fill="#11271b"/>
+      <rect x="50" y="40" width="600" height="550" rx="22" fill="url(#land-surface)" stroke="#98a67a" stroke-opacity=".45"/>
+      <path d="M78 79H622V555H78Z" stroke="#c2c7a1" stroke-opacity=".28" stroke-width="2"/>
+      <path d="M340 80V554" stroke="#23362d" stroke-width="42"/>
+      <path d="M83 317H620" stroke="#23362d" stroke-width="30"/>
+      <path d="M340 80V554" stroke="#e5dbb3" stroke-width="1.5" stroke-dasharray="8 12" opacity=".5"/>
+      <path d="M83 317H620" stroke="#e5dbb3" stroke-width="1.5" stroke-dasharray="8 12" opacity=".4"/>
+      {parcels.map((p,i)=><g class="plot-parcel" style={`--parcel-delay:${i*25}ms`} transform={`translate(${p.x} ${p.y})`}><rect width="103" height="53" rx="5" fill={p.gold?'url(#land-gold)':'url(#land-parcel)'} stroke={p.gold?'#e6d2a4':'#98ac82'} stroke-opacity=".6"/><path d="M8 44H95" stroke={p.gold?'#806c43':'#344e35'} stroke-opacity=".45"/><path d="M11 9H28" stroke={p.gold?'#fff0c9':'#c5d3ad'} stroke-opacity=".55"/></g>)}
+      {trees.map(t=><g transform={`translate(${t.x} ${t.y})`}><ellipse cy="7" rx="13" ry="7" fill="#10271c" opacity=".6"/><circle r="11" fill="#244b34"/><circle cx="-3" cy="-3" r="7" fill="#51734a"/></g>)}
+      <path d="M50 608H650" stroke="#b8a16d" stroke-opacity=".4" stroke-width="2"/>
+    </g>
+    <g transform="translate(540 165)"><path d="M0 20V-31" stroke="#dac393"/><circle cy="-40" r="15" fill="#d6bf8b"/><circle cy="-40" r="5" fill="#173c2c"/><ellipse cy="22" rx="19" ry="7" fill="#d6bf8b" fill-opacity=".2"/></g>
+    <g stroke="#cdb782" stroke-width="1.2" opacity=".8" transform="translate(710 541)"><path d="M0-24V24M-24 0H24"/><path d="M0-24-5-6H5Z" fill="#cdb782"/><circle r="34" stroke-opacity=".2"/></g>
+    <text x="706" y="499" fill="#cdb782" font-size="11" font-family="sans-serif">N</text>
+  </svg>
+  <div class="scene-caption"><span class="scene-dot" aria-hidden="true"></span> Concept illustration · not a survey plan</div>
+</div>

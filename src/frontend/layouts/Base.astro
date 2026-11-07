@@ -2,17 +2,21 @@
 import '../styles/global.css';
 import '../styles/premium.css';
 import '../styles/controls.css';
+import signatureStyles from '../styles/signature.css?url';
 import {programmes} from '../../backend/services/content';
 import { env } from 'cloudflare:workers';
 import { settings, whatsapp } from '../../backend/db/data';
 interface Props {title?:string;description?:string;image?:string;privatePage?:boolean;}
 const {title,description:providedDescription,image,privatePage=false}=Astro.props;
 const s=await settings();const description=providedDescription||s.default_seo_description;const canonical=new URL(Astro.url.pathname,env.SITE_URL).href;
+const preview=Astro.url.searchParams.get('design');
+const design=preview==='classic'||preview==='signature'?preview:s.website_design;
+const signature=!privatePage&&design==='signature';
 const links=[['/','Home'],['/properties','Properties'],['/about','About us'],['/blog','Insights'],['/contact','Contact']];
 const enabledProgrammes=await programmes();
 const businessSchema={'@context':'https://schema.org','@type':'RealEstateAgent',name:s.business_name,url:env.SITE_URL,telephone:s.phone,email:s.email,address:{'@type':'PostalAddress',streetAddress:s.address,addressCountry:'IN'}};
 ---
-<!doctype html><html lang="en-IN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title?`${title} | ${s.business_name}`:`${s.business_name} | Land & plots`}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><meta property="og:title" content={title||s.business_name}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:type" content="website"/>{image&&<meta property="og:image" content={new URL(image,env.SITE_URL).href}/>}<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>{(privatePage||env.LAUNCH_READY!=='true')&&<meta name="robots" content="noindex,nofollow"/>}{privatePage&&Astro.locals.csrfToken&&<meta name="csrf-token" content={Astro.locals.csrfToken}/>}<slot name="head"/></head><body class:list={[{'owner-page':privatePage}]}>
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title?`${title} | ${s.business_name}`:`${s.business_name} | Land & plots`}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><meta property="og:title" content={title||s.business_name}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:type" content="website"/>{image&&<meta property="og:image" content={new URL(image,env.SITE_URL).href}/>}<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>{(privatePage||env.LAUNCH_READY!=='true')&&<meta name="robots" content="noindex,nofollow"/>}{privatePage&&Astro.locals.csrfToken&&<meta name="csrf-token" content={Astro.locals.csrfToken}/>}{signature&&<link rel="stylesheet" href={signatureStyles}/>}<slot name="head"/></head><body class:list={[{'owner-page':privatePage,'signature-site':signature}]}>
 <a href="#main" class="skip">Skip to content</a>
 <div class="topline">Nellore, Andhra Pradesh · Land & plot opportunities</div>
 <header class="header wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">V</span><span><strong>{s.business_name}</strong><small>Your place. Your possibilities.</small></span></a><nav class="nav" aria-label="Main navigation">{links.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':undefined}>{label}</a>)}{enabledProgrammes.length>0&&<details class="programme-nav"><summary>Programmes</summary><div>{enabledProgrammes.map(p=><a href={`/programmes/${p.slug}`}>{p.title}</a>)}{!enabledProgrammes.length&&<a href="/contact">Discuss your requirements</a>}</div></details>}<a class="button" href={`tel:${s.phone}`}>Let’s talk <span aria-hidden="true">↗</span></a></nav><details class="mobile-menu"><summary aria-label="Menu">Menu</summary><nav aria-label="Mobile navigation">{links.map(([href,label])=><a href={href}>{label}</a>)}{enabledProgrammes.map(p=><a href={`/programmes/${p.slug}`}>{p.title}</a>)}<a href={`tel:${s.phone}`}>Call {s.phone}</a></nav></details></header>

@@ -19,8 +19,15 @@ export function mountMotion() {
     const visual = document.querySelector('.hero-visual');
     if (visual && window.scrollY < 80) gsap.from(visual, { y: 22, scale: .97, duration: .9, ease: 'power3.out' });
 
+    if (document.body.classList.contains('signature-site')) {
+      gsap.from('.signature-hero .plot-parcel', { opacity: .6, duration: .8, stagger: .015, ease: 'power2.out' });
+      if (matchMedia('(min-width: 1101px) and (hover: hover) and (pointer: fine)').matches) {
+        gsap.to('.signature-hero .plot-scene', { y: -24, ease: 'none', scrollTrigger: { trigger: '.signature-hero', start: 'top top', end: 'bottom top', scrub: .8 } });
+      }
+    }
+
     document.querySelectorAll<HTMLElement>(
-      '.section-heading, .property-card, .category, .story > div, .cta, .footer-wordmark'
+      '.section-heading, .property-card, .category, .story > div, .cta, .footer-wordmark, .signature-search-heading, .signature-process-step'
     ).forEach(element => {
       // Do not re-hide anything already visible or revisited through scroll restoration.
       if (element.getBoundingClientRect().top < innerHeight * .95) return;

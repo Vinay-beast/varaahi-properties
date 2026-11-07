@@ -10,6 +10,17 @@ import {catalogue} from '../../src/backend/services/catalogue';
 const call=(action:string,body:unknown)=>admin({request:new Request('https://varaahiproperties.com/api/admin/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),params:{action},locals:{admin:{id:'owner',tokenHash:'test'}}} as unknown as APIContext);
 beforeEach(()=>{vi.clearAllMocks();mocks.rate.mockResolvedValue(true);mocks.first.mockResolvedValue({total:0});mocks.all.mockResolvedValue({results:[]});mocks.prepare.mockReturnValue({bind:mocks.bind,first:mocks.first});mocks.bind.mockReturnValue({run:mocks.run,first:mocks.first,all:mocks.all});});
 describe('server-side form validation',()=>{
+ it.each(['classic','signature'])('saves the %s appearance and invalidates the public cache',async design=>{
+  expect((await call('appearance',{design})).status).toBe(200);
+  expect(mocks.bind).toHaveBeenCalledWith('website_design',design);
+  expect(mocks.prepare).toHaveBeenCalledWith('UPDATE revision');
+  expect(mocks.batch).toHaveBeenCalledTimes(1);
+  for(const [sql] of mocks.prepare.mock.calls)expect(sql).not.toMatch(/(?:UPDATE|DELETE FROM|INSERT INTO) (?:properties|property_media|enquiries)/);
+ });
+ it.each([undefined,'other','SIGNATURE',{value:'classic'}])('rejects invalid appearance %j without a write',async design=>{
+  expect((await call('appearance',{design})).status).toBe(400);
+  expect(mocks.batch).not.toHaveBeenCalled();
+ });
  it.each(['save-property','save-plot','save-details','save-blog','save-testimonial','save-programme','site-content','settings','enquiry','lead','visit','archive-property','delete-property','delete-plot','delete-enquiry','delete-blog','delete-testimonial'])('rejects invalid %s without a write',async action=>{
   expect((await call(action,{})).status).toBe(400);
   expect(mocks.run).not.toHaveBeenCalled();expect(mocks.batch).not.toHaveBeenCalled();

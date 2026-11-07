@@ -38,6 +38,11 @@ export const POST:APIRoute=async(ctx)=>{
   }
   if(!ctx.locals.admin)return fail('Please sign in',401);
   const managed=await manageContent(action||'',body);if(managed)return managed;
+  if(action==='appearance'){
+   if(!['classic','signature'].includes(body.design as string))return fail('Choose Classic or Signature');
+   await db().batch([db().prepare('INSERT INTO site_settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind('website_design',body.design),db().prepare(revisionSQL)]);
+   return Response.json({message:body.design==='classic'?'Classic appearance restored. Your properties and uploads are unchanged.':'Signature appearance enabled. Your properties and uploads are unchanged.'});
+  }
   if(action==='logout'||action==='revoke'){
    await db().prepare(action==='revoke'?'DELETE FROM admin_sessions WHERE user_id=?':'DELETE FROM admin_sessions WHERE token_hash=?').bind(action==='revoke'?ctx.locals.admin.id:ctx.locals.admin.tokenHash).run();
    ctx.cookies.delete(COOKIE,{path:'/',secure:true,httpOnly:true,sameSite:'strict'});return Response.json({redirect:'/admin/login'});
