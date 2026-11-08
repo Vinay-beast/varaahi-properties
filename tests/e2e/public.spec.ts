@@ -5,7 +5,8 @@ test('public pages, SEO and contact links',async({page})=>{
  for(const path of ['/','/properties','/about','/contact','/privacy']){
   const response=await page.goto(path);expect(response?.status()).toBe(200);await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('varaahiproperties.com'));await expect(page.locator('meta[name=description]')).toHaveAttribute('content',/.+/);
  }
- await page.goto('/contact');await expect(page.locator('a[href="tel:+919490068400"]').first()).toBeVisible();await expect(page.locator('a[href^="https://wa.me/919490068400"]').first()).toBeVisible();
+ // Business contact numbers are owner-managed, so validate the current links.
+ await page.goto('/contact');const phone=page.locator('a[href^="tel:"]').first(),whatsapp=page.locator('a[href^="https://wa.me/"]').first();await expect(phone).toBeVisible();await expect(phone).toHaveAttribute('href',/^tel:\+?[\d ()-]{8,20}$/);await expect(whatsapp).toBeVisible();await expect(whatsapp).toHaveAttribute('href',/^https:\/\/wa\.me\/\d{8,15}\?text=/);
  await page.evaluate(()=>document.fonts.ready);expect(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Manrope');expect(failedAssets).toEqual([]);
 });
 test('responsive layouts have no horizontal overflow',async({page})=>{
