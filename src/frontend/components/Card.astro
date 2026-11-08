@@ -1,9 +1,9 @@
 ---
 import Icon from './Icon.astro';
-import {money,whatsapp,type Property} from '../../backend/db/data';const {p,phone}=Astro.props as {p:Property;phone:string};
+import {money,whatsapp,type Property} from '../../backend/db/data';const {p,phone,wide=false}=Astro.props as {p:Property;phone:string;wide?:boolean};
 ---
 <article class="card property-card">
- <a href={`/properties/${p.slug}`} aria-label={`${p.featured?'Featured property. ':''}View ${p.title}`}><div class="card-image">{p.cover_id?<img src={`/media/${p.cover_id}?size=640`} srcset={`/media/${p.cover_id}?size=640 640w, /media/${p.cover_id} 1600w`} sizes="(max-width:767px) 100vw, 33vw" width="640" height="420" alt={p.cover_alt||p.title} loading="lazy"/>:<div class="property-placeholder"><Icon name="land" size={42}/><span>Property photographs to follow</span></div>}{!!p.featured&&<span class="tag absolute top-4 left-4">Featured property</span>}<span class="availability">{p.status}</span></div></a>
+ <a href={`/properties/${p.slug}`} aria-label={`${p.featured?'Featured property. ':''}View ${p.title}`}><div class="card-image">{p.cover_id?<img src={`/media/${p.cover_id}?size=640`} srcset={`/media/${p.cover_id}?size=640 640w, /media/${p.cover_id} 1600w`} sizes={wide?"(max-width:767px) calc(100vw - 40px), (max-width:1100px) calc((100vw - 48px) / 2), 720px":"(max-width:767px) calc(100vw - 40px), (max-width:1100px) calc((100vw - 74px) / 2), (max-width:1599px) calc((min(100vw - 80px, 1280px) - 52px) / 3), 436px"} width="640" height="420" alt={p.cover_alt||p.title} loading="lazy"/>:<div class="property-placeholder"><Icon name="land" size={42}/><span>Property photographs to follow</span></div>}{!!p.featured&&<span class="tag absolute top-4 left-4">Featured property</span>}<span class="availability">{p.status}</span></div></a>
  <div class="card-body"><span class="property-category">{p.listing_type}</span><h3><a href={`/properties/${p.slug}`}>{p.title}</a></h3><span class="property-location"><Icon name="pin" size={16}/>{p.location}{p.district?`, ${p.district}`:''}</span>
  <dl class="property-facts"><div><dt>Land area</dt><dd>{p.area_value.toLocaleString('en-IN')} {p.area_unit}</dd></div><div><dt>Asking price</dt><dd>{money(p.price,p.price_unit)}</dd></div></dl>
  {p.approval_type&&<p class="hint">Approval information: {p.approval_type}</p>}

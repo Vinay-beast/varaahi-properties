@@ -25,15 +25,35 @@ test('motion preserves scrolling, heading access and live reduced-motion changes
 });
 
 test('mobile motion leaves native scrolling and the menu usable', async ({ page }) => {
+  const desktopBundles: string[] = [];
+  page.on('request', request => {
+    if (/\/motion-effects\.[^/]+\.js/.test(request.url())) desktopBundles.push(request.url());
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
   await expect(page.locator('html')).not.toHaveClass(/lenis/);
+  expect(desktopBundles).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByLabel('Menu', { exact: true }).click();
   await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Properties', exact: true }).click();
   await expect(page).toHaveURL(/\/properties$/);
+});
+
+test('resizing switches animation modes and reduced motion cleans up both', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
+  await expect(page.locator('html')).not.toHaveClass(/lenis/);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('html')).toHaveClass(/lenis/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('html')).not.toHaveClass(/lenis/);
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion');
 });
 
 test('content and search remain available without JavaScript', async ({ browser, baseURL }) => {

@@ -38,7 +38,8 @@ export const onRequest=defineMiddleware(async(context,next)=>{
  try { response=await next(); } catch { response=new Response('Something went wrong. Please try again or call +91 94900 68400.',{status:503}); }
  if(response.headers.get('Content-Type')?.startsWith('text/html'))response.headers.set('Content-Type','text/html; charset=utf-8');
  response=finish(response);
- if(cache&&key&&response.status===200){response.headers.set('Cache-Control','public, max-age=0, s-maxage=300, no-transform');await cache.put(key,response.clone());}
+ // Public HTML can be compressed by Cloudflare; private responses retain no-transform.
+ if(cache&&key&&response.status===200){response.headers.set('Cache-Control','public, max-age=0, s-maxage=300');await cache.put(key,response.clone());}
  return response;
  } catch { return finish(new Response('Service temporarily unavailable. Please try again.',{status:503})); }
 });
