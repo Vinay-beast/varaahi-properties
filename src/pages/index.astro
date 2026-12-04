@@ -4,22 +4,27 @@ import Base from '../frontend/layouts/Base.astro';
 import LandArt from '../frontend/components/LandArt.astro';
 import Card from '../frontend/components/Card.astro';
 import Icon from '../frontend/components/Icon.astro';
-import { listings,settings,db } from '../backend/db/data';
-const [s,all]=await Promise.all([settings(),listings()]);
-const featured=all.filter(p=>p.featured).slice(0,3);
+import { listings,propertyLocations,settings,db } from '../backend/db/data';
+const s = await settings();
 const heading=s.heading==='Your next chapter starts with the right land.'?'Your place. Your possibilities.':s.heading;
 const hero=s.hero_media_id?await db().prepare("SELECT m.id,m.alt_text FROM property_media m JOIN properties p ON p.id=m.property_id WHERE m.id=? AND m.ready=1 AND p.published=1 AND p.archived=0 AND m.file_type='image'").bind(s.hero_media_id).first<{id:string;alt_text:string}>():null;
 const on=(key:string)=>s.home_sections?.split(',').includes(key);
-const categories = [
-  { name: 'Residential plots', description: 'Make room for a home of your own.', icon: 'home' },
-  { name: 'Commercial land', description: 'Find a place for your ambitions.', icon: 'building' },
-  { name: 'Layout projects', description: 'Explore a thoughtfully planned setting.', icon: 'land' },
-];
+const categoryDetails = new Map([
+  ['Residential plots', { description: 'Make room for a home of your own.', icon: 'home' }],
+  ['Commercial land', { description: 'Find a place for your ambitions.', icon: 'building' }],
+  ['Layout projects', { description: 'Explore a thoughtfully planned setting.', icon: 'land' }],
+]);
+const categoryNames = s.categories.split('\n').filter(Boolean);
+const categories = categoryNames.map(name => ({ name, ...categoryDetails.get(name) }));
+const [featured, locations] = await Promise.all([
+  on('featured') ? listings({ featured: true, limit: 3 }) : [],
+  on('locations') ? propertyLocations() : [],
+]);
 ---
 <Base image={hero?`/media/${hero.id}`:undefined}><div class="home-intro"><div class="wrap"><section class="hero"><div class="hero-copy"><p class="hero-location">Land & plots in Nellore</p><h1>{heading}</h1><p>{s.hero_description}</p><div class="actions hero-actions">
   <a class="button" href="/properties">Explore properties</a>
   <a class="button light" href="/contact">Tell us what you’re looking for</a>
-</div><div class="hero-note"><span aria-hidden="true">⌖</span><span>Land & plots · A personal conversation · Site visits by arrangement</span></div></div><div class="hero-visual">{hero?<img src={`/media/${hero.id}`} srcset={`/media/${hero.id}?size=640 640w, /media/${hero.id} 1600w`} sizes="(max-width:767px) 100vw, 50vw" alt={hero.alt_text} width="800" height="800" fetchpriority="high"/>:<LandArt/>}</div></section></div></div><div class="wrap home-content"><form class="discovery" action="/properties" method="get"><label class="field">Where would you like to explore?<input name="q" placeholder="Locality or location"/></label><label class="field">What are you looking for?<select name="type"><option value="">All property types</option>{s.categories.split('\n').map(c=><option>{c}</option>)}</select></label><button class="button" type="submit">Find your property</button></form>
+</div><div class="hero-note"><span aria-hidden="true">⌖</span><span>Land & plots · A personal conversation · Site visits by arrangement</span></div></div><div class="hero-visual">{hero?<img src={`/media/${hero.id}`} srcset={`/media/${hero.id}?size=640 640w, /media/${hero.id} 1600w`} sizes="(max-width:767px) 100vw, 50vw" alt={hero.alt_text} width="800" height="800" fetchpriority="high"/>:<LandArt/>}</div></section></div></div><div class="wrap home-content"><form class="discovery" action="/properties" method="get"><label class="field">Where would you like to explore?<input name="q" placeholder="Locality or location"/></label><label class="field">What are you looking for?<select name="type"><option value="">All property types</option>{categoryNames.map(c=><option>{c}</option>)}</select></label><button class="button" type="submit">Find your property</button></form>
 <nav class="explore-strip" aria-label="Property quick links">
   <a href="/properties">
     <Icon name="land" size={20} class="action-icon quick-link-symbol" />
@@ -41,12 +46,12 @@ const categories = [
       <h2 id="property-categories-heading">Room for your plans.</h2>
     </div>
     <div class="categories">
-      {categories.map(({ name, description, icon }) => (
+      {categories.map(({ name, description, icon = 'land' }) => (
         <a class="category" href={`/properties?type=${encodeURIComponent(name)}`}>
           <span class="category-symbol"><Icon name={icon} size={32} /></span>
           <div>
             <h3>{name}</h3>
-            <p>{description}</p>
+            {description && <p>{description}</p>}
           </div>
         </a>
       ))}
@@ -54,5 +59,5 @@ const categories = [
   </section>
 )}
 {on('about')&&<section class="section story"><div><h2>Land is personal.<br/>So is the conversation.</h2><p>{s.about}</p><a class="text-link" href="/about">Get to know us <Icon name="arrow-up-right" size={18} class="action-icon" /></a></div><div class="steps"><div class="step"><div><h3>Start with your requirements</h3><p>Tell us what matters: the location, the size, your budget and your plans.</p></div></div><div class="step"><div><h3>See the details. Ask questions.</h3><p>Discuss access, dimensions, availability and the documents you need to review.</p></div></div><div class="step"><div><h3>Get a feel for the place</h3><p>Contact us to arrange a site visit before deciding on your next step.</p></div></div></div></section>}
-{on('locations')&&all.length>0&&<section class="section"><h2>Find your place.</h2><div class="actions">{[...new Set(all.map(p=>p.location))].map(location=><a class="button light" href={`/properties?q=${encodeURIComponent(location)}`}>{location} <Icon name="arrow" size={18} class="action-icon" /></a>)}</div></section>}
+{locations.length>0&&<section class="section"><h2>Find your place.</h2><div class="actions">{locations.map(location=><a class="button light" href={`/properties?q=${encodeURIComponent(location)}`}>{location} <Icon name="arrow" size={18} class="action-icon" /></a>)}</div></section>}
 <HomeExtras s={s}/>{on('cta')&&<section class="cta"><div><h2>Let’s find<br/>your place.</h2><p>Share your plans with us. We’ll take it from there.</p></div><a class="button white" href="/contact"><Icon name="chat" size={20} class="action-icon" /> Start a conversation</a></section>}</div></Base>

@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { propertyCategories } from '../services/categories';
+import { internationalPhone } from '../phone';
 export function db(): Pick<D1Database, 'prepare' | 'batch'> {
  const live = env.LIVE_CATALOGUE_DB;
  if (!live) return env.DB;
@@ -26,10 +27,33 @@ export async function settings():Promise<Record<string,string>> {
  return Object.fromEntries(results.map(r=>[r.key,r.key==='categories'?propertyCategories(r.value).join('\n'):r.value]));
 }
 export const listingSelect = `SELECT p.*, (SELECT id FROM property_media m WHERE m.property_id=p.id AND m.ready=1 AND m.file_type='image' ORDER BY m.is_cover DESC,m.display_order LIMIT 1) cover_id, (SELECT alt_text FROM property_media m WHERE m.property_id=p.id AND m.ready=1 AND m.file_type='image' ORDER BY m.is_cover DESC,m.display_order LIMIT 1) cover_alt FROM properties p`;
-export async function listings(all=false,limit=100) { return (await db().prepare(listingSelect+(all?'':' WHERE p.published=1 AND p.archived=0')+' ORDER BY p.display_order,p.created_at DESC LIMIT ?').bind(limit).all<Property>()).results; }
+const publicListings = 'p.published=1 AND p.archived=0';
+const listingOrder = ' ORDER BY p.display_order,p.created_at DESC,p.id';
+export async function listings({admin=false,limit=30,offset=0,featured=false,related}: {
+ admin?:boolean; limit?:number; offset?:number; featured?:boolean; related?:Pick<Property,'id'|'listing_type'>;
+} = {}) {
+ const conditions = admin ? [] : [publicListings];
+ if (featured) conditions.push('p.featured=1');
+ if (related) conditions.push('p.id<>?', 'p.listing_type=?');
+ const where = conditions.length ? ' WHERE '+conditions.join(' AND ') : '';
+ const args = related ? [related.id,related.listing_type] : [];
+ return (await db().prepare((admin?'SELECT p.* FROM properties p':listingSelect)+where+listingOrder+' LIMIT ? OFFSET ?')
+  .bind(...args,limit,offset).all<Property>()).results;
+}
+export async function propertyOptions(scope: 'all'|'public'|'visit') {
+ const where = scope==='all' ? '' : ' WHERE '+publicListings+(scope==='visit' ? " AND p.status<>'sold'" : '');
+ return (await db().prepare('SELECT p.id,p.title FROM properties p'+where+' ORDER BY p.title,p.id').all<Pick<Property,'id'|'title'>>()).results;
+}
+export async function propertyLocations() {
+ return (await db().prepare('SELECT DISTINCT p.location FROM properties p WHERE '+publicListings+' ORDER BY p.location')
+  .all<Pick<Property,'location'>>()).results.map(row=>row.location);
+}
 export async function media(id:string) { return (await db().prepare('SELECT * FROM property_media WHERE property_id=? AND ready=1 ORDER BY is_cover DESC,display_order,created_at').bind(id).all<Media>()).results; }
 export async function plots(id:string) { return (await db().prepare('SELECT * FROM layout_plots WHERE parent_property_id=? ORDER BY plot_number').bind(id).all<Plot>()).results; }
 export const revisionSQL = "UPDATE site_settings SET value=CAST(value AS INTEGER)+1 WHERE key='revision'";
 export function money(n:number|null,unit='total') { return n===null?'Price on request':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n)+(unit==='total'?'':` / ${unit}`); }
-export function whatsapp(phone:string,text:string) { return `https://wa.me/${phone.replace(/\D/g,'')}?text=${encodeURIComponent(text)}`; }
+export function whatsapp(phone:string,text:string) {
+ const number = internationalPhone(phone);
+ return number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : undefined;
+}
 export function maps(p:Pick<Property,'latitude'|'longitude'|'maps_url'>) { return p.latitude!==null&&p.longitude!==null?`https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}`:p.maps_url; }

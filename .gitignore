@@ -4,6 +4,7 @@ dist/
 .wrangler/
 .wrangler.local.json
 .wrangler.live.local.json
+.wrangler.dev.json
 .tools/
 .dev.vars
 .env*

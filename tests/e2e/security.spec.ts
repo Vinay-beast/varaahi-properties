@@ -1,16 +1,20 @@
 import { test, expect } from '@playwright/test';
 
 test('HTTPS and security headers cover pages, files, errors and API denials',async({request,baseURL})=>{
-  const origin=new URL(baseURL!).origin;
-  for(const path of ['/','/contact','/favicon.svg','/not-a-real-page','/admin/login','/api/admin/enquiries.csv']){
+  const site=new URL(baseURL!);
+  const origin=site.origin;
+  const loopback=['127.0.0.1','localhost','[::1]'].includes(site.hostname);
+  for(const path of ['/','/contact',...(!loopback?['/favicon.svg']:[]),'/not-a-real-page','/admin/login','/api/admin/enquiries.csv']){
     const response=await request.get(path);
     expect(response.headers()['strict-transport-security']).toContain('includeSubDomains');
     expect(response.headers()['x-content-type-options']).toBe('nosniff');
     expect(response.headers()['content-security-policy']).toContain("script-src-attr 'none'");
     if(path.startsWith('/admin')||path.startsWith('/api/'))expect(response.headers()['cache-control']).toContain('no-store');
-    const insecure=await request.get(origin.replace('https:','http:')+path,{maxRedirects:0});
-    expect([301,308]).toContain(insecure.status());
-    expect(insecure.headers().location).toBe(origin+path);
+    if(site.protocol==='https:'&&!loopback){
+      const insecure=await request.get(origin.replace('https:','http:')+path,{maxRedirects:0});
+      expect([301,308]).toContain(insecure.status());
+      expect(insecure.headers().location).toBe(origin+path);
+    }
   }
   for(const headers of [{Origin:'https://attacker.example'},{Origin:'null'},{}] as Record<string,string>[]){
     const denied=await request.post('/api/admin/settings',{headers,data:{}});

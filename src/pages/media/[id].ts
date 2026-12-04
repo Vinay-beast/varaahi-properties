@@ -8,13 +8,16 @@ export const GET:APIRoute=async({params,url,locals,request})=>{
  if(!row)row=await db().prepare(`SELECT m.file_key,m.thumb_key,m.mime_type,CASE WHEN m.owner_type='blog' THEN COALESCE(b.published,0) ELSE COALESCE(t.published*t.consent_confirmed,0) END published FROM content_media m LEFT JOIN blog_posts b ON m.owner_type='blog' AND b.id=m.owner_id LEFT JOIN testimonials t ON m.owner_type='testimonial' AND t.id=m.owner_id WHERE m.id=? AND m.ready=1`).bind(params.id).first<{file_key:string;thumb_key:string|null;mime_type:string;published:number}>();
  if(!row||(!row.published&&!locals.admin))return new Response('Not found',{status:404});
  const key=url.searchParams.get('size')==='640'&&row.thumb_key?row.thumb_key:row.file_key;
- const cache=await caches.open('media-objects');
  const cacheKey=new Request(new URL('/_cached_media/'+key,url.origin));
- let cached=await cache.match(cacheKey);
+ let cache:Cache|undefined;
+ let cached:Response|undefined;
+ try{cache=await caches.open('media-objects');cached=await cache.match(cacheKey);}
+ catch{console.warn('Media cache lookup failed');}
  if(!cached){
   const object=await storage.get(key);if(!object)return new Response('Not found',{status:404});
   cached=new Response(object.body,{headers:{'Content-Type':row.mime_type,'ETag':object.httpEtag,'Cache-Control':'public, max-age=86400'}});
-  await cache.put(cacheKey,cached.clone());
+  if(cache)try{await cache.put(cacheKey,cached.clone());}
+  catch{console.warn('Media cache write failed');}
  }
  const headers=new Headers(cached.headers);headers.set('Cache-Control',row.published?'public, no-cache':'private, no-store');headers.set('X-Content-Type-Options','nosniff');
  // Authorization is rechecked on every request so unpublishing revokes media access.

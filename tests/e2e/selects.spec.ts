@@ -1,6 +1,5 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {readFile} from 'node:fs/promises';
 
 test('styled property menu supports pointer selection and real form submission',async({page})=>{
  await page.goto('/');
@@ -53,8 +52,9 @@ test('dynamic required selects preserve validation, reset and disabled options',
 });
 
 test('owner category uses the same styling',async({page,context,baseURL})=>{
- test.skip(!baseURL||!['127.0.0.1','localhost'].includes(new URL(baseURL).hostname),'Uses the independent local test owner only');
- const credentials=JSON.parse(await readFile('.tools/upgrade-local-login.json','utf8')) as {username:string;password:string};
+ const username=process.env.VARAAHI_E2E_USERNAME,password=process.env.VARAAHI_E2E_PASSWORD;
+ test.skip(!username||!password,'Requires the isolated browser test server');
+ const credentials={username,password};
  const login=await context.request.post('/api/admin/login',{headers:{Origin:baseURL!},data:credentials});expect(login.ok()).toBe(true);
  await page.goto('/admin/properties/new');
  const category=page.getByRole('combobox',{name:'Property category',exact:true});await category.click();

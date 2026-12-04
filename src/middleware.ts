@@ -32,19 +32,23 @@ export const onRequest=defineMiddleware(async(context,next)=>{
   if(mutation&&!['/api/admin/login','/api/admin/setup'].includes(path)&&!equal(context.request.headers.get('x-csrf-token')||'',context.locals.csrfToken))return finish(Response.json({error:'Session verification failed. Reload the page and try again.'},{status:403}));
  }
  // A database revision makes stale HTML unreachable immediately after every mutation.
- const cacheable=!liveCatalogue&&context.request.method==='GET'&&!privatePath&&!path.startsWith('/api/')&&!path.startsWith('/media/')&&!context.url.search;
+ const cacheable=!liveCatalogue&&!import.meta.env?.DEV&&context.request.method==='GET'&&!privatePath&&!path.startsWith('/api/')&&!path.startsWith('/media/')&&!context.url.search;
  let cache:Cache|undefined,key:Request|undefined;
- if(cacheable){
+ if(cacheable)try{
   const revision=await db().prepare("SELECT value FROM site_settings WHERE key='revision'").first<{value:string}>();
   cache=await caches.open(`public-pages-${__SITE_BUILD_ID__}`);const url=new URL(context.url);url.searchParams.set('__revision',revision?.value||'0');key=new Request(url);
   const hit=await cache.match(key);if(hit)return finish(hit);
- }
+ }catch{console.warn('Public page cache lookup failed');cache=undefined;}
  let response:Response;
  try { response=await next(); } catch { response=new Response('Something went wrong. Please try again or call +91 94900 68400.',{status:503}); }
  if(response.headers.get('Content-Type')?.startsWith('text/html'))response.headers.set('Content-Type','text/html; charset=utf-8');
  response=finish(response);
  // Public HTML can be compressed by Cloudflare; private responses retain no-transform.
- if(cache&&key&&response.status===200){response.headers.set('Cache-Control','public, max-age=0, s-maxage=300');await cache.put(key,response.clone());}
+ if(cache&&key&&response.status===200){
+  response.headers.set('Cache-Control','public, max-age=0, s-maxage=300');
+  try{await cache.put(key,response.clone());}
+  catch{console.warn('Public page cache write failed');}
+ }
  return response;
  } catch { return finish(new Response('Service temporarily unavailable. Please try again.',{status:503})); }
 });
