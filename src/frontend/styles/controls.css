@@ -17,8 +17,8 @@ select:not(.select-source) {
   position: relative; display: flex; align-items: center;
   width: 100%; min-width: 0; min-height: 48px;
   padding: 12px 44px 12px 14px;
-  border: 1px solid #cbd8ce; border-radius: 10px;
-  background: #fbfcf9; color: #173e35;
+  border: 1px solid #d8d4cb; border-radius: 10px;
+  background: #ffffff; color: #142b45;
   font: inherit; font-size: .88rem; font-weight: 550; line-height: 1.5;
   text-align: left; cursor: pointer;
   box-shadow: none;
@@ -29,23 +29,23 @@ select:not(.select-source) {
   transform: rotate(45deg); transition: transform .15s;
 }
 .select-value { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.select-trigger:hover { background: #f4f8f0; border-color: #8ca68f; }
+.select-trigger:hover { background: #f8f5f0; border-color: #8f99a3; }
 .select-trigger:focus-visible, .is-open > .select-trigger {
-  background: white; border-color: #537759;
-  outline: 2px solid #537759; outline-offset: 3px;
-  box-shadow: 0 0 0 5px #edf3e8;
+  background: white; border-color: #576573;
+  outline: 2px solid #576573; outline-offset: 3px;
+  box-shadow: 0 0 0 5px #f3f0e8;
 }
 .is-open > .select-trigger::after { transform: translateY(4px) rotate(225deg); }
-.select-trigger:disabled { opacity: .55; cursor: not-allowed; background: #edf1eb; }
+.select-trigger:disabled { opacity: .55; cursor: not-allowed; background: #f1efeb; }
 .select-trigger[aria-invalid=true] { border-color: #9b3030; }
 .select-error { display: block; margin-top: 8px; color: #9b3030; font-size: .76rem; line-height: 1.5; }
 .select-menu {
   position: fixed; z-index: 100; overflow-y: auto; overscroll-behavior: contain;
-  padding: 6px; border: 1px solid #d6e1d5; border-radius: 14px;
-  background: white; color: #173e35;
-  box-shadow: 0 16px 44px #173e3526, 0 3px 10px #173e3508;
+  padding: 6px; border: 1px solid #e1ddd5; border-radius: 14px;
+  background: white; color: #142b45;
+  box-shadow: 0 16px 44px #172a3e26, 0 3px 10px #172a3e08;
   font-family: var(--font-site); font-size: .88rem; font-weight: 550; line-height: 1.5;
-  scrollbar-width: thin; scrollbar-color: #bacdb4 transparent;
+  scrollbar-width: thin; scrollbar-color: #cdc5b4 transparent;
 }
 .select-option {
   position: relative; min-height: 44px; display: flex; align-items: center;
@@ -53,18 +53,18 @@ select:not(.select-source) {
   cursor: pointer; overflow-wrap: anywhere;
 }
 .select-option + .select-option { margin-top: 3px; }
-.select-option:hover, .select-option.is-active { background: #eaf2e4; color: #173e35; }
-.select-option[aria-selected=true] { background: #173e35; color: white; font-weight: 700; }
+.select-option:hover, .select-option.is-active { background: #f2eee4; color: #142b45; }
+.select-option[aria-selected=true] { background: #142b45; color: white; font-weight: 700; }
 .select-option[aria-selected=true]::after { content: '✓'; position: absolute; right: 14px; font-size: 1rem; }
-.select-option.is-active { outline: 2px solid #729664; outline-offset: -2px; }
+.select-option.is-active { outline: 2px solid #968664; outline-offset: -2px; }
 .select-option[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
-input::placeholder, textarea::placeholder { color: #718176; opacity: 1; font-weight: 400; }
-input[type=file] { padding: 7px; background: #f8fbf5; border-style: dashed; }
+input::placeholder, textarea::placeholder { color: #6f7983; opacity: 1; font-weight: 400; }
+input[type=file] { padding: 7px; background: #ffffff; border-style: dashed; }
 input[type=file]::file-selector-button {
   margin-right: 12px; padding: 9px 13px; border: 0; border-radius: 6px;
-  background: #e2ebdb; color: #173e35; font: inherit; font-size: .78rem; font-weight: 750; cursor: pointer;
+  background: #ebe6db; color: #142b45; font: inherit; font-size: .78rem; font-weight: 750; cursor: pointer;
 }
-input[type=file]::file-selector-button:hover { background: #d1e0c8; }
+input[type=file]::file-selector-button:hover { background: #e0d8c8; }
 input[type=date] { color-scheme: light; }
 .auth h1 { font-size: clamp(2rem,5vw,3rem); line-height: 1.12; margin-bottom: 18px; }
 @media (forced-colors: active) {
