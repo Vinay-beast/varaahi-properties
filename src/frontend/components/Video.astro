@@ -1,5 +1,6 @@
 ---
+import Icon from './Icon.astro';
 import {videoEmbed} from '../../backend/upgrade';const {url}=Astro.props as {url:string};const embed=videoEmbed(url);
 ---
-{embed&&<section class="section"><h2>Take a video tour.</h2><div class="video-placeholder" data-video={embed}><p>Play this property video on YouTube or Vimeo. The video provider receives your connection information when you play.</p><button class="button" type="button">Play property video →</button></div></section>}
+{embed&&<section class="section"><h2>Take a video tour.</h2><div class="video-placeholder" data-video={embed}><p>Play this property video on YouTube or Vimeo. The video provider receives your connection information when you play.</p><button class="button" type="button">Play property video <Icon name="arrow" size={18} class="action-icon" /></button></div></section>}
 <script>document.querySelectorAll<HTMLElement>('[data-video]').forEach(el=>el.querySelector('button')?.addEventListener('click',()=>{const frame=document.createElement('iframe');frame.src=el.dataset.video!;frame.title='Property video';frame.allow='fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';el.replaceChildren(frame);}));</script>

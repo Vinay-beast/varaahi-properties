@@ -1,6 +1,18 @@
 import { env } from 'cloudflare:workers';
 import { propertyCategories } from '../services/categories';
-export const db = () => env.DB;
+export function db(): Pick<D1Database, 'prepare' | 'batch'> {
+ const live = env.LIVE_CATALOGUE_DB;
+ if (!live) return env.DB;
+
+ // All public catalogue queries are single SELECT statements.
+ return {
+  prepare(sql) {
+   if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('Live catalogue preview only supports individual SELECT queries');
+   return live.prepare(sql);
+  },
+  batch() { throw new Error('Live catalogue preview does not support batches'); },
+ };
+}
 export interface Property {
  archived:number; investor_featured:number; approval_type:string; details_json:string; created_at:string; id:string; title:string; slug:string; listing_type:string; description:string; location:string; district:string; state:string; address:string;
  latitude:number|null; longitude:number|null; maps_url:string; area_value:number; area_unit:string; price:number|null; price_unit:string;

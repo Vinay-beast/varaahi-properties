@@ -48,6 +48,18 @@ npm run dev
 
 Local Workers emulation keeps data in `.wrangler/`; it does not upload to production. R2 is emulated locally. Open `/admin/setup`, enter the local setup token and choose your own username/password. No default credentials exist.
 
+### Preview the live catalogue
+
+To review UI changes against the production listings and photos, stop the regular dev server, sign in to Cloudflare, and start the opt-in preview. In PowerShell:
+
+```powershell
+npx.cmd wrangler login
+$env:VARAAHI_LIVE_CATALOGUE = '1'
+npm.cmd run dev -- --port 4323
+```
+
+Open `http://127.0.0.1:4323`. The app uses the live D1 and R2 bindings, accepts only public browsing requests, and blocks admin pages and submissions. The app enforces read-only access because Cloudflare remote bindings themselves can write. Stop the server and run `Remove-Item Env:VARAAHI_LIVE_CATALOGUE` before starting a regular local development session in the same shell.
+
 ## Validate
 
 ```sh

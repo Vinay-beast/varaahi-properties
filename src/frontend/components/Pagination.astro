@@ -1,5 +1,6 @@
 ---
+import Icon from './Icon.astro';
 const {page,pages}=Astro.props as {page:number;pages:number};
 const link=(p:number)=>{const q=new URLSearchParams(Astro.url.searchParams);q.set('page',String(p));return `${Astro.url.pathname}?${q}`;};
 ---
-{pages>1&&<nav class="pagination" aria-label="Pagination">{page>1&&<a class="button light" href={link(page-1)}>← Previous</a>}<span>Page {page} of {pages}</span>{page<pages&&<a class="button light" href={link(page+1)}>Next →</a>}</nav>}
+{pages>1&&<nav class="pagination" aria-label="Pagination">{page>1&&<a class="button light" href={link(page-1)}><Icon name="arrow-left" size={18} class="action-icon" /> Previous</a>}<span>Page {page} of {pages}</span>{page<pages&&<a class="button light" href={link(page+1)}>Next <Icon name="arrow" size={18} class="action-icon" /></a>}</nav>}

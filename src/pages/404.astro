@@ -1,4 +1,5 @@
 ---
+import Icon from '../frontend/components/Icon.astro';
 import Base from '../frontend/layouts/Base.astro';Astro.response.status=404;
 ---
-<Base title="Page not found"><div class="wrap page-head"><p class="eyebrow">404 · A different direction</p><h1>This page isn’t here.</h1><p>Explore the current property collection or contact us for help.</p><a class="button" href="/properties">Explore properties ↗</a></div></Base>
+<Base title="Page not found"><div class="wrap page-head"><p class="eyebrow">404 · A different direction</p><h1>This page isn’t here.</h1><p>Explore the current property collection or contact us for help.</p><a class="button" href="/properties">Explore properties <Icon name="arrow" size={18} class="action-icon" /></a></div></Base>

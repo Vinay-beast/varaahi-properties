@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type {BlogPost} from '../../backend/services/content';import {readingTime} from '../../backend/upgrade';const {post}=Astro.props as {post:BlogPost};
 ---
-<article class="card"><a href={`/blog/${post.slug}`}>{post.cover_id&&<div class="card-image"><img src={`/media/${post.cover_id}?size=640`} alt={post.cover_alt||post.title} width="640" height="420" loading="lazy"/></div>}<div class="card-body"><span class="tag">{post.category}</span><h3>{post.title}</h3><p>{post.excerpt}</p><div class="card-meta"><span>{readingTime(post.body)} min read</span><span>Read article →</span></div></div></a></article>
+<article class="card"><a href={`/blog/${post.slug}`}>{post.cover_id&&<div class="card-image"><img src={`/media/${post.cover_id}?size=640`} alt={post.cover_alt||post.title} width="640" height="420" loading="lazy"/></div>}<div class="card-body"><span class="tag">{post.category}</span><h3>{post.title}</h3><p>{post.excerpt}</p><div class="card-meta"><span>{readingTime(post.body)} min read</span><span>Read article <Icon name="arrow" size={18} class="action-icon" /></span></div></div></a></article>

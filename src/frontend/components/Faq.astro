@@ -1,5 +1,6 @@
 ---
+import Icon from './Icon.astro';
 import type {z} from 'zod';import type {faqSchema} from '../../backend/upgrade';
 const {items}=Astro.props as {items:z.infer<typeof faqSchema>[]};
 ---
-<div class="faq-list">{items.map(item=><details><summary><span>{item.question}</span><span class="faq-toggle" aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div>
+<div class="faq-list">{items.map(item=><details><summary><span>{item.question}</span><Icon name="plus" size={22} class="disclosure-icon" /></summary><p>{item.answer}</p></details>)}</div>
