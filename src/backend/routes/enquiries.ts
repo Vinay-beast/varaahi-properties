@@ -4,6 +4,7 @@ import {env} from 'cloudflare:workers';
 import {db} from '../db/data';
 import {rateLimit} from '../auth';
 import {enquirySchema} from '../validation';
+import {internationalPhone} from '../phone';
 import {leadExtraSchema,programmeSlugs,validVisitDate} from '../upgrade';
 export const POST:APIRoute=async({request,url})=>{
  const fail=(error:string,status=400)=>Response.json({error},{status});
@@ -19,11 +20,11 @@ export const POST:APIRoute=async({request,url})=>{
   if(!parsed.success)return fail('Please check your contact details, message and consent.');
   const p=parsed.data,x=extra.data;
   if((programmeSlugs as readonly string[]).includes(category)&&!await db().prepare('SELECT slug FROM programmes WHERE slug=? AND enabled=1').bind(category).first())return fail('This enquiry programme is not currently available',404);
-  if(p.property_id&&!await db().prepare('SELECT id FROM properties WHERE id=? AND published=1 AND archived=0').bind(p.property_id).first())return fail('This property is no longer available',404);
+  if(p.property_id&&!await db().prepare('SELECT id FROM properties WHERE id=? AND published=1 AND archived=0'+(category==='site-visit'?" AND status<>'sold'":'')).bind(p.property_id).first())return fail('This property is no longer available',404);
   if(category==='site-visit'&&(!p.property_id||!validVisitDate(x.preferred_date)||!x.preferred_time))return fail('Choose a property and a preferred visit date within the next six months.');
   if(category==='landowners'&&(!x.land_location||!x.land_area||!x.land_category))return fail('Enter the land location, area and category.');
   if(category==='channel-partners'&&(!p.email||!x.operating_location))return fail('Enter an email and operating location.');
-  if(category==='referrals'&&(!x.referrer_name||!x.referrer_contact||x.referral_consent!=='yes'))return fail('Add your contact details and confirm the referred customer consented.');
+  if(category==='referrals'&&(!x.referrer_name||!internationalPhone(x.referrer_contact)||x.referral_consent!=='yes'))return fail('Add your name and valid contact number, and confirm the referred customer consented.');
   if(x.submission_key&&await db().prepare('SELECT id FROM enquiries WHERE submission_key=?').bind(x.submission_key).first())return Response.json({message:'Your request has already been received. We will contact you shortly.'});
   const verification=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:String(body['cf-turnstile-response']||''),remoteip:ip})});
   const result=await verification.json() as {success:boolean;hostname:string;action:string};

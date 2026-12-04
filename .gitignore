@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+.wrangler.dev.json
 .tools/
 .dev.vars
 .env*

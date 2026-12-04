@@ -1,3 +1,4 @@
+import {mutationHeaders} from './qa-client.mjs';
 import { chromium } from '@playwright/test';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
@@ -9,7 +10,7 @@ const username='qa-'+randomBytes(6).toString('hex'),password=randomBytes(24).toS
 const browser=await chromium.launch();const context=await browser.newContext();const page=await context.newPage();
 let ownerCreated=false,id;const results=[];
 const check=(condition,name)=>{if(!condition)throw new Error(name);results.push(name);console.log('PASS '+name);};
-const post=async(action,body)=>{const response=await context.request.post(`${base}/api/admin/${action}`,{headers:{Origin:base},data:body});const result=await response.json();if(!response.ok())throw new Error(`${action}: ${response.status()} ${result.error}`);return result;};
+const post=async(action,body)=>{const response=await context.request.post(`${base}/api/admin/${action}`,{headers:await mutationHeaders(context,base,action),data:body});const result=await response.json();if(!response.ok())throw new Error(`${action}: ${response.status()} ${result.error}`);return result;};
 try{
  await post('setup',{username,password,token});ownerCreated=true;
  check((await context.cookies()).some(c=>c.name==='__Host-varaahi'&&c.secure&&c.httpOnly&&c.sameSite==='Strict'),'secure server session cookie');
@@ -21,12 +22,12 @@ try{
  check((await page.getByLabel('Property name',{exact:true}).inputValue()).includes('updated'),'listing editor saves');
  const webp=await page.evaluate(async()=>{const c=document.createElement('canvas');c.width=640;c.height=420;const x=c.getContext('2d');x.fillStyle='#183c32';x.fillRect(0,0,640,420);x.fillStyle='white';x.font='26px sans-serif';x.fillText('QA TEST IMAGE — NOT A PROPERTY',20,200);return c.toDataURL('image/webp').split(',')[1];});
  const image=Buffer.from(webp,'base64');
- const upload=await context.request.post(base+'/api/admin/media',{headers:{Origin:base},multipart:{action:'upload',property_id:id,alt_text:'QA test image, not a property',file_type:'image',file:{name:'qa.webp',mimeType:'image/webp',buffer:image},thumbnail:{name:'thumb.webp',mimeType:'image/webp',buffer:image}}});
+ const upload=await context.request.post(base+'/api/admin/media',{headers:await mutationHeaders(context,base,'media'),multipart:{action:'upload',property_id:id,alt_text:'QA test image, not a property',file_type:'image',file:{name:'qa.webp',mimeType:'image/webp',buffer:image},thumbnail:{name:'thumb.webp',mimeType:'image/webp',buffer:image}}});
  check(upload.ok(),'R2 image and thumbnail upload');
  await page.reload();const mediaSrc=await page.locator('.media-admin img').first().getAttribute('src');
  check((await fetch(base+mediaSrc)).status===404,'draft media hidden from anonymous visitor');
  const pdf=Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF');
- const pdfUpload=await context.request.post(base+'/api/admin/media',{headers:{Origin:base},multipart:{action:'upload',property_id:id,alt_text:'QA test brochure',file:{name:'qa.pdf',mimeType:'application/pdf',buffer:pdf}}});check(pdfUpload.ok(),'R2 PDF upload');
+ const pdfUpload=await context.request.post(base+'/api/admin/media',{headers:await mutationHeaders(context,base,'media'),multipart:{action:'upload',property_id:id,alt_text:'QA test brochure',file:{name:'qa.pdf',mimeType:'application/pdf',buffer:pdf}}});check(pdfUpload.ok(),'R2 PDF upload');
  await post('save-plot',{property_id:id,plot:{plot_number:'QA-1',dimensions:'30 × 40',area_value:1200,area_unit:'sq ft',price:null,facing:'',status:'available'}});
  await post('save-property',{id,property:{...property,published:1}});
  await page.goto(base+'/properties/'+property.slug);check(await page.locator('h1').textContent()===property.title,'published listing and property detail page');

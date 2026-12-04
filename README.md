@@ -57,9 +57,10 @@ npm test
 python tests/database.py
 npm run build
 npx playwright install chromium
-# With local server running:
 npm run test:e2e
 ```
+
+The browser suite starts a local server with its own database, owner and property fixture. Set TEST_URL to use an existing server without creating fixtures.
 
 `scripts/qa-admin.mjs` is an opt-in destructive QA fixture runner for a **new, unprovisioned** installation. It creates explicitly labelled temporary records, verifies media and admin behavior, then removes them and its own owner account. Do not run after the real owner has provisioned an account. It never deletes an existing owner.
 

@@ -54,9 +54,15 @@ export async function manageContent(action:string,body:Record<string,unknown>):P
  if(action==='visit'){
   if(!visitStatuses.includes(body.status as typeof visitStatuses[number]))return fail('Choose a valid visit status');
   const date=String(body.confirmed_date||''),time=String(body.confirmed_time||''),notes=String(body.notes||'');
-  if(['confirmed','rescheduled'].includes(String(body.status))&&(!validVisitDate(date)||!time))return fail('Choose a confirmed date within the next six months and a time');
   if(time.length>80||notes.length>8000)return fail('Time or notes are too long');
-  await db().prepare('UPDATE site_visits SET status=?,confirmed_date=?,confirmed_time=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(String(body.status),date,time,notes,String(body.id)).run();return Response.json({message:'Visit updated. Contact the customer to communicate the agreed time.'});
+  const scheduled=['confirmed','rescheduled'].includes(String(body.status));
+  if(scheduled&&(!date||!time.trim()))return fail('Choose a confirmed date and time');
+  const preserveSchedule=scheduled&&!validVisitDate(date);
+  const unchanged=preserveSchedule?' AND status=? AND confirmed_date=? AND confirmed_time=?':'';
+  const result=await db().prepare('UPDATE site_visits SET status=?,confirmed_date=?,confirmed_time=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?'+unchanged)
+   .bind(String(body.status),date,time,notes,String(body.id),...(preserveSchedule?[String(body.status),date,time]:[])).run();
+  if(!result.meta.changes)return preserveSchedule?fail('Choose a confirmed date within the next six months and a time'):fail('Visit not found',404);
+  return Response.json({message:'Visit updated. Contact the customer to communicate the agreed time.'});
  }
  return undefined;
 }

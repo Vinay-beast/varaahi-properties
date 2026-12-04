@@ -16,9 +16,9 @@ test('responsive layouts have no horizontal overflow',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.getByLabel('Menu',{exact:true}).click();await expect(page.getByRole('navigation',{name:'Mobile navigation'})).toBeVisible();
 });
 test('public accessibility',async({page})=>{await page.goto('/');const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(result.violations).toEqual([]);});
-test('admin is protected and cross-origin mutations rejected',async({request,page})=>{
+test('admin is protected and cross-origin mutations rejected',async({request,page,baseURL})=>{
  await page.goto('/admin');await expect(page).toHaveURL(/\/admin\/login$/);
- const origin=process.env.TEST_URL||'http://127.0.0.1:4321';
+ const origin=new URL(baseURL!).origin;
  const denied=await request.post('/api/admin/save-property',{headers:{Origin:origin},data:{}});expect(denied.status()).toBe(401);
  const csrf=await request.post('/api/admin/settings',{headers:{Origin:'https://attacker.example'},data:{}});expect(csrf.status()).toBe(403);
  const missing=await request.get('/properties/not-a-real-listing');expect(missing.status()).toBe(404);

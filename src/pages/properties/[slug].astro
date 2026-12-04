@@ -10,7 +10,7 @@ const p=await db().prepare(listingSelect+' WHERE p.slug=? AND p.published=1 AND 
 if(!p){Astro.response.status=404;}
 const d={...emptyDetails,...jsonValue(p?.details_json,emptyDetails)};
 const s=await settings(),files=p?await media(p.id):[],units=p?await plots(p.id):[],photos=files.filter(m=>m.file_type==='image'),layouts=files.filter(m=>m.file_type==='layout'),brochures=files.filter(m=>m.file_type==='pdf');
-const related=p?(await listings()).filter(v=>v.id!==p.id&&v.listing_type===p.listing_type).slice(0,3):[];
+const related=p?await listings({related:p,limit:3}):[];
 const map=p?maps(p):'',directions=p?.latitude!==null&&p?.longitude!==null?`https://www.google.com/maps/dir/?api=1&destination=${p?.latitude},${p?.longitude}`:map;
 const schema=p?{'@context':'https://schema.org','@type':'RealEstateListing',name:p.title,description:p.description,url:new URL(`/properties/${p.slug}`,env.SITE_URL).href,dateModified:p.updated_at,image:photos.map(m=>new URL(`/media/${m.id}`,env.SITE_URL).href)}:null;
 ---
