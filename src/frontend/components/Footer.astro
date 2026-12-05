@@ -1,0 +1,167 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  description: string;
+  phone: string;
+  email: string;
+  address: string;
+  socialUrl?: string;
+  links: { href: string; label: string }[];
+  privatePage?: boolean;
+}
+
+const {name,description,phone,email,address,socialUrl,links,privatePage=false} = Astro.props;
+---
+
+<footer class:list={['site-footer', {'site-footer-private':privatePage}]}>
+  <div class="wrap">
+    {!privatePage && (
+      <div class="footer-visit">
+        <div>
+          <p class="footer-kicker">See the property in person</p>
+          <h2>Plan a site visit.</h2>
+        </div>
+        <a class="button footer-visit-button" href="/site-visit">
+          Request a site visit <Icon name="arrow" size={18} />
+        </a>
+      </div>
+    )}
+    <div class="footer-columns">
+      <div class="footer-identity">
+        <a class="footer-brand" href="/">
+          <span aria-hidden="true">V</span>
+          <strong>{name}</strong>
+        </a>
+        {description && <p>{description}</p>}
+      </div>
+      <nav aria-label="Footer navigation">
+        <h2>Explore</h2>
+        <ul>{links.map(({href,label}) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>Get in touch</h2>
+        <address>
+          {phone && <a href={'tel:' + phone}><Icon name="phone" size={17} /> <span>{phone}</span></a>}
+          {email && <a href={'mailto:' + email}><Icon name="mail" size={17} /> <span>{email}</span></a>}
+          {address && <span><Icon name="pin" size={17} /> <span>{address}</span></span>}
+          {socialUrl && <a href={socialUrl} rel="noopener noreferrer"><Icon name="arrow-up-right" size={17} /> <span>Follow us</span></a>}
+        </address>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <div>
+        <p>&copy; {new Date().getFullYear()} {name}. All rights reserved.</p>
+        <p>Property information is subject to verification and availability.</p>
+      </div>
+      <nav aria-label="Site information">
+        <a href="/privacy">Privacy policy</a>
+        <a href="/admin">Owner sign in</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --footer-muted: #e0dbd2;
+    --footer-border: #fff3d139;
+    border-top: 4px solid #c49a3a;
+    background: #142b45;
+    color: #fff9ed;
+    padding: clamp(28px, 5vw, 62px) 0 76px;
+    overflow-wrap: anywhere;
+  }
+  .site-footer-private { padding-bottom: 28px; }
+  .footer-visit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: clamp(20px, 4vw, 40px);
+    border: 1px solid var(--footer-border);
+    border-radius: 12px;
+    background: #1c3958;
+  }
+  .footer-visit h2 {
+    color: #fff9ed;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    margin: 4px 0 0;
+  }
+  .footer-kicker {
+    margin: 0;
+    color: #f0d396;
+    font-size: .9rem;
+    font-weight: 700;
+  }
+  .site-footer .footer-visit-button {
+    flex: none;
+    background: #e6cb93;
+    border-color: #e6cb93;
+    color: #142b45;
+    font-size: .9rem;
+  }
+  .site-footer .footer-visit-button:hover { background: #fff1d3; }
+  .footer-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .7fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 68px);
+    padding: clamp(28px, 5vw, 58px) 0 32px;
+  }
+  .site-footer-private .footer-columns { padding-top: 0; }
+  .footer-brand {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: clamp(1.12rem, 2vw, 1.35rem);
+  }
+  .footer-brand > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #e6cb93;
+    border-radius: 6px;
+    color: #f0d396;
+    font-size: 1.45rem;
+  }
+  .footer-identity p, .footer-meta p { margin: 0; color: var(--footer-muted); }
+  .footer-identity p { max-width: 32ch; }
+  .footer-columns h2 { color: #f0d396; margin: 0 0 10px; font-size: 1rem; }
+  .footer-columns ul { list-style: none; padding: 0; margin: 0; }
+  .footer-columns a:not(.footer-brand), .footer-columns address > span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+  }
+  .footer-columns address { color: var(--footer-muted); font-style: normal; }
+  .footer-columns address svg { flex: none; color: #f0d396; }
+  .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .site-footer a:focus-visible { outline: 2px solid #f0d396; outline-offset: 4px; }
+  .footer-meta {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px 28px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--footer-border);
+    padding-top: 16px;
+    font-size: .875rem;
+  }
+  .footer-meta nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .footer-meta nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 850px) {
+    .footer-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .footer-identity { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .footer-columns { grid-template-columns: minmax(0,1fr); }
+    .footer-identity { grid-column: auto; }
+    .footer-visit { flex-direction: column; align-items: stretch; }
+    .footer-meta { gap: 8px; }
+  }
+</style>
