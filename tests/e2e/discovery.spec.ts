@@ -35,3 +35,19 @@ test('property sections link to available content and mobile actions remain usab
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
  expect(result.violations).toEqual([]);
 });
+
+test('property thumbnails and gallery previews fit without cropping',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/properties');
+ const card=page.locator('.property-card').filter({has:page.locator('.card-image img')}).first();
+ const thumbnail=card.locator('.card-image img');
+ await expect(thumbnail).toHaveCSS('object-fit','contain');
+ await card.hover();
+ await expect(thumbnail).toHaveCSS('transform','none');
+ await card.getByRole('link',{name:'View property',exact:true}).click();
+ const gallery=page.locator('#photos');
+ await expect(gallery.locator('.gallery-main')).toHaveCSS('object-fit','contain');
+ await page.setViewportSize({width:390,height:844});
+ await expect(gallery.locator('.gallery-main')).toHaveCSS('object-fit','contain');
+ await expect(gallery.locator('.gallery-thumbs img').first()).toHaveCSS('object-fit','contain');
+});
