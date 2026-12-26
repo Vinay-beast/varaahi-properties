@@ -1,5 +1,29 @@
 import { test, expect } from '@playwright/test';
 
+test('properties, insights and contact keep headings and cards still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const motionRequests: string[] = [];
+  page.on('request', request => {
+    if (/motion-(effects|native)/.test(request.url())) motionRequests.push(request.url());
+  });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/properties', '/blog', '/contact']) {
+      await page.goto(path);
+      await expect(page.locator('h1')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      if (path === '/properties') await page.locator('.property-card').first().scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 600);
+      await expect(page.locator('html')).not.toHaveAttribute('data-motion');
+      await expect(page.locator('html')).not.toHaveClass(/lenis/);
+      expect(await page.locator('h1, .card').evaluateAll(nodes =>
+        nodes.every(node => getComputedStyle(node).transform === 'none')
+      )).toBe(true);
+    }
+  }
+  expect(motionRequests).toEqual([]);
+});
+
 test('motion preserves scrolling, heading access and live reduced-motion changes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });

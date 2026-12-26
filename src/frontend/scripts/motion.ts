@@ -8,7 +8,7 @@ async function start() {
   const current = ++generation;
   dispose?.();
   dispose = undefined;
-  if (document.body.classList.contains('owner-page') || preference.matches) return;
+  if (document.body.matches('.owner-page, .no-motion') || preference.matches) return;
   try {
     // Phones use native reveals without downloading desktop animation libraries.
     const { mountMotion } = desktop.matches
