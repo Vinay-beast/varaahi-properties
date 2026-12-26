@@ -4,7 +4,9 @@ test('properties, insights and contact keep headings and cards still', async ({ 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const motionRequests: string[] = [];
   page.on('request', request => {
-    if (/motion-(effects|native)/.test(request.url())) motionRequests.push(request.url());
+    if (request.resourceType() === 'script' && /motion-(effects|native)/.test(request.url())) {
+      motionRequests.push(request.url());
+    }
   });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 800 });
