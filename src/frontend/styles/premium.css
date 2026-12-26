@@ -426,3 +426,24 @@ details[open] > summary .disclosure-icon path:last-child { visibility: hidden; }
 @media (max-width: 360px) {
   :root { --hero-title-size: 2.7rem; }
 }
+
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+.location-grid .button {
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.location-grid .action-icon {
+  flex-shrink: 0;
+}
+@media (max-width: 1023px) {
+  .location-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .location-grid { grid-template-columns: 1fr; }
+}
