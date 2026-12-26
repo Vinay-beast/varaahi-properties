@@ -35,8 +35,9 @@ test('legitimate scripts and animations work under the strict script policy',asy
   const violations:string[]=[];
   page.on('console',message=>{if(message.type()==='error'&&/Content Security Policy|violates.*directive/i.test(message.text()))violations.push(message.text());});
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.goto('/');
+  await page.goto('/privacy');
   await expect(page.locator('html')).toHaveAttribute('data-motion','ready');
+  await page.goto('/');
   await page.getByRole('combobox',{name:'What are you looking for?',exact:true}).click();
   await expect(page.getByRole('option',{name:'Residential plots',exact:true})).toBeVisible();
   await page.goto('/contact');

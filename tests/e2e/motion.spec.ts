@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('properties, insights and contact keep headings and cards still', async ({ page }) => {
+test('home, properties, insights and contact keep headings and cards still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const motionRequests: string[] = [];
   page.on('request', request => {
@@ -10,7 +10,7 @@ test('properties, insights and contact keep headings and cards still', async ({ 
   });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['/properties', '/blog', '/contact']) {
+    for (const path of ['/', '/properties', '/blog', '/contact']) {
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
@@ -18,7 +18,7 @@ test('properties, insights and contact keep headings and cards still', async ({ 
       await page.mouse.wheel(0, 600);
       await expect(page.locator('html')).not.toHaveAttribute('data-motion');
       await expect(page.locator('html')).not.toHaveClass(/lenis/);
-      expect(await page.locator('h1, .card').evaluateAll(nodes =>
+      expect(await page.locator('h1, .hero-visual, .section-heading, .card').evaluateAll(nodes =>
         nodes.every(node => getComputedStyle(node).transform === 'none')
       )).toBe(true);
     }
@@ -29,7 +29,7 @@ test('properties, insights and contact keep headings and cards still', async ({ 
 test('motion preserves scrolling, heading access and live reduced-motion changes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/privacy');
   const heading = (await page.locator('h1').innerText()).replace(/\s+/g, ' ').trim();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
   await expect(page.locator('html')).toHaveClass(/lenis/);
@@ -42,8 +42,6 @@ test('motion preserves scrolling, heading access and live reduced-motion changes
   await expect(page.locator('html')).not.toHaveAttribute('data-motion');
   await expect(page.locator('h1')).not.toHaveAttribute('aria-label');
   expect((await page.locator('h1').innerText()).replace(/\s+/g, ' ').trim()).toBe(heading);
-  const firstCard=page.locator('.property-card').first();
-  if(await firstCard.count())await expect(firstCard).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
   await page.goto('/admin/login');
@@ -58,7 +56,7 @@ test('mobile motion leaves native scrolling and the menu usable', async ({ page 
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/privacy');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
   await expect(page.locator('html')).not.toHaveClass(/lenis/);
   expect(desktopBundles).toEqual([]);
@@ -71,7 +69,7 @@ test('mobile motion leaves native scrolling and the menu usable', async ({ page 
 test('resizing switches animation modes and reduced motion cleans up both', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/privacy');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
   await expect(page.locator('html')).not.toHaveClass(/lenis/);
   await page.setViewportSize({ width: 1440, height: 900 });
