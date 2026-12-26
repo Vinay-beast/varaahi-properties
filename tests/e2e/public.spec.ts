@@ -2,8 +2,9 @@ import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test('public pages, SEO and contact links',async({page})=>{
  const failedAssets:string[]=[];page.on('response',r=>{if(/\.(css|js|woff2)(\?|$)/.test(r.url())&&r.status()>=400)failedAssets.push(r.url());});
- for(const path of ['/','/properties','/about','/contact','/privacy']){
-  const response=await page.goto(path);expect(response?.status()).toBe(200);await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('varaahiproperties.com'));await expect(page.locator('meta[name=description]')).toHaveAttribute('content',/.+/);
+ for(const path of ['/','/properties','/about','/blog','/contact','/privacy']){
+  const response=await page.goto(path);expect(response?.status()).toBe(200);await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toBeInViewport();await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp('varaahiproperties.com'));await expect(page.locator('meta[name=description]')).toHaveAttribute('content',/.+/);
  }
  // Business contact numbers are owner-managed, so validate the current links.
  await page.goto('/contact');const phone=page.locator('a[href^="tel:"]').first(),whatsapp=page.locator('a[href^="https://wa.me/"]').first();await expect(phone).toBeVisible();await expect(phone).toHaveAttribute('href',/^tel:\+?[\d ()-]{8,20}$/);await expect(whatsapp).toBeVisible();await expect(whatsapp).toHaveAttribute('href',/^https:\/\/wa\.me\/\d{8,15}\?text=/);
