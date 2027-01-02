@@ -10,7 +10,7 @@ export const onRequest=defineMiddleware(async(context,next)=>{
  const liveCatalogue=!!env.LIVE_CATALOGUE_DB;
  const finish=(response:Response)=>{
   const secured=secureResponse(response,privatePath||path.startsWith('/api/'));
-  if(liveCatalogue||env.LAUNCH_READY!=='true')secured.headers.set('X-Robots-Tag','noindex, nofollow');
+  if(liveCatalogue||env.LAUNCH_READY!=='true'||context.url.origin!==env.SITE_URL)secured.headers.set('X-Robots-Tag','noindex, nofollow');
   return secured;
  };
  try {

@@ -4,6 +4,7 @@ import Base from '../frontend/layouts/Base.astro';
 import Card from '../frontend/components/Card.astro';
 import Icon from '../frontend/components/Icon.astro';
 import { listings,propertyLocations,settings } from '../backend/db/data';
+import { locationLinks } from '../backend/services/locations';
 const s = await settings();
 const heading=s.heading==='Your next chapter starts with the right land.'?'Your place. Your possibilities.':s.heading;
 const on=(key:string)=>s.home_sections?.split(',').includes(key);
@@ -16,7 +17,7 @@ const [featured, locations] = await Promise.all([
 <Base disableMotion><Fragment slot="hero-bg"><div class="page-bg" aria-hidden="true"><div class="page-bg-tint"></div></div></Fragment><Fragment slot="hero-content"><div class="home-intro"><div class="wrap"><section class="hero"><div class="hero-copy"><p class="hero-location">Land & plots in Nellore</p><h1>{heading}</h1><p>{s.hero_description}</p><div class="actions hero-actions">
   <a class="button" href="/properties">Explore properties</a>
   <a class="button light" href="/contact">Tell us what you’re looking for</a>
-</div><div class="hero-note"><span aria-hidden="true">⌖</span><span>Land & plots · A personal conversation · Site visits by arrangement</span></div></div><div class="hero-visual"><video autoplay muted loop playsinline preload="metadata" aria-label="Aerial view of land"><source src="/video/hero-land.mp4" type="video/mp4"/><source src="/video/hero-land.webm" type="video/webm"/></video></div></section></div></div></Fragment><div class="wrap home-content"><form class="discovery" action="/properties" method="get"><label class="field">Where would you like to explore?<input name="q" placeholder="Locality or location"/></label><label class="field">What are you looking for?<select name="type"><option value="">All property types</option>{categoryNames.map(c=><option>{c}</option>)}</select></label><button class="button" type="submit">Find your property</button></form>
+</div><div class="hero-note"><span aria-hidden="true">⌖</span><span>Land & plots · A personal conversation · Site visits by arrangement</span></div></div><div class="hero-visual"><video controls muted loop playsinline preload="none" poster="/video/hero-land-poster.webp" aria-label="Aerial view of land"><source src="/video/hero-land.mp4" type="video/mp4"/><source src="/video/hero-land.webm" type="video/webm"/></video></div></section></div></div></Fragment><div class="wrap home-content"><form class="discovery" action="/properties#results" method="get"><label class="field">Where would you like to explore?<input name="q" placeholder="Locality or location"/></label><label class="field">What are you looking for?<select name="type"><option value="">All property types</option>{categoryNames.map(c=><option>{c}</option>)}</select></label><button class="button" type="submit">Find your property</button></form>
 <nav class="explore-strip" aria-label="Property quick links">
   <a href="/properties">
     <Icon name="land" size={20} class="action-icon quick-link-symbol" />
@@ -37,8 +38,8 @@ const [featured, locations] = await Promise.all([
   <section class="section">
     <h2>Find your place.</h2>
     <div class="location-grid">
-      {locations.map(location => (
-        <a class="button light" href={`/properties?q=${encodeURIComponent(location)}`}>
+        {locationLinks(locations).map(({location, href}) => (
+          <a class="button light" href={href}>
           <span>{location}</span>
           <Icon name="arrow" size={18} class="action-icon" />
         </a>
@@ -47,3 +48,11 @@ const [featured, locations] = await Promise.all([
   </section>
 )}
 <HomeExtras s={s}/>{on('cta')&&<section class="cta"><div><h2>Let’s find<br/>your place.</h2><p>Share your plans with us. We’ll take it from there.</p></div><a class="button white" href="/contact"><Icon name="chat" size={20} class="action-icon" /> Start a conversation</a></section>}</div></Base>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>(".hero-visual video");
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (video && !connection?.saveData && matchMedia("(min-width: 1101px) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+    video.play().catch(() => { /* Native controls remain available. */ });
+  }
+</script>

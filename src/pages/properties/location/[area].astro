@@ -1,0 +1,44 @@
+---
+import { env } from 'cloudflare:workers';
+import { db, listingSelect, propertyLocations, settings, type Property } from '../../../backend/db/data';
+import { activeAreas, areaPath, inArea } from '../../../backend/services/locations';
+import Base from '../../../frontend/layouts/Base.astro';
+import Card from '../../../frontend/components/Card.astro';
+import { breadcrumbs, jsonLd } from '../../../frontend/structuredData';
+
+const locations = await propertyLocations();
+const area = activeAreas(locations).find(item => item.slug === Astro.params.area);
+if (!area) return Astro.rewrite('/404');
+const slugs = locations.filter(row => inArea(row, area)).map(row => row.slug);
+const [s, listings] = await Promise.all([
+  settings(),
+  db().prepare(listingSelect + ` WHERE p.published=1 AND p.archived=0
+    AND p.slug IN (SELECT value FROM json_each(?))
+    ORDER BY p.featured DESC,p.display_order,p.created_at DESC,p.id`)
+    .bind(JSON.stringify(slugs)).all<Property>(),
+]);
+const title = 'Plots in ' + area.name;
+const url = new URL(areaPath(area.slug), env.SITE_URL).href;
+---
+<Base disableMotion title={title} description={area.description}>
+  <div class="wrap property-detail">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/properties">Properties</a> / {title}
+    </nav>
+    <div class="page-head">
+      <p class="eyebrow">Compare locations and layouts</p>
+      <h1>{title}</h1>
+      <p>{area.tip}</p>
+    </div>
+    <section class="pb-20" aria-label={title}>
+      <div class="grid3">
+        {listings.results.map(p => <Card p={p} phone={s.whatsapp}/>)}
+      </div>
+      <div class="actions">
+        <a class="button light" href="/properties">Search all properties</a>
+        <a class="button" href="/site-visit">Request a site visit</a>
+      </div>
+    </section>
+  </div>
+  <script type="application/ld+json" is:inline set:html={jsonLd(breadcrumbs(env.SITE_URL, 'properties', title, url))}/>
+</Base>

@@ -30,14 +30,15 @@ export const listingSelect = `SELECT p.*, (SELECT id FROM property_media m WHERE
 const publicListings = 'p.published=1 AND p.archived=0';
 const listingOrder = ' ORDER BY p.display_order,p.created_at DESC,p.id';
 export async function listings({admin=false,limit=30,offset=0,featured=false,related}: {
- admin?:boolean; limit?:number; offset?:number; featured?:boolean; related?:Pick<Property,'id'|'listing_type'>;
+ admin?:boolean; limit?:number; offset?:number; featured?:boolean; related?:Pick<Property,'id'|'listing_type'|'location'|'district'>;
 } = {}) {
  const conditions = admin ? [] : [publicListings];
  if (featured) conditions.push('p.featured=1');
  if (related) conditions.push('p.id<>?', 'p.listing_type=?');
  const where = conditions.length ? ' WHERE '+conditions.join(' AND ') : '';
- const args = related ? [related.id,related.listing_type] : [];
- return (await db().prepare((admin?'SELECT p.* FROM properties p':listingSelect)+where+listingOrder+' LIMIT ? OFFSET ?')
+ const args = related ? [related.id,related.listing_type,related.location,related.district] : [];
+ const order = related ? ' ORDER BY (p.location=?) DESC,(p.district=?) DESC,p.display_order,p.created_at DESC,p.id' : listingOrder;
+ return (await db().prepare((admin?'SELECT p.* FROM properties p':listingSelect)+where+order+' LIMIT ? OFFSET ?')
   .bind(...args,limit,offset).all<Property>()).results;
 }
 export async function propertyOptions(scope: 'all'|'public'|'visit') {
@@ -45,8 +46,8 @@ export async function propertyOptions(scope: 'all'|'public'|'visit') {
  return (await db().prepare('SELECT p.id,p.title FROM properties p'+where+' ORDER BY p.title,p.id').all<Pick<Property,'id'|'title'>>()).results;
 }
 export async function propertyLocations() {
- return (await db().prepare('SELECT DISTINCT p.location FROM properties p WHERE '+publicListings+' ORDER BY p.location')
-  .all<Pick<Property,'location'>>()).results.map(row=>row.location);
+ return (await db().prepare('SELECT p.location,p.district,p.slug,p.updated_at FROM properties p WHERE '+publicListings+' ORDER BY p.location')
+  .all<Pick<Property,'location'|'district'|'slug'|'updated_at'>>()).results;
 }
 export async function media(id:string) { return (await db().prepare('SELECT * FROM property_media WHERE property_id=? AND ready=1 ORDER BY is_cover DESC,display_order,created_at').bind(id).all<Media>()).results; }
 export async function plots(id:string) { return (await db().prepare('SELECT * FROM layout_plots WHERE parent_property_id=? ORDER BY plot_number').bind(id).all<Plot>()).results; }

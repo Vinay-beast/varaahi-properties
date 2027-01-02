@@ -22,7 +22,7 @@
   ],
   "vars": {
     "SITE_URL": "https://varaahiproperties.com",
-    "LAUNCH_READY": "false",
+    "LAUNCH_READY": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFkHCgSAUXxaEja5"
   },
   "observability": {
